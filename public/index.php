@@ -1,0 +1,34 @@
+<?php
+declare(strict_types=1);
+
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: same-origin');
+
+spl_autoload_register(function (string $class): void {
+    $prefix = 'App\\';
+    if (strncmp($prefix, $class, strlen($prefix)) !== 0) {
+        return;
+    }
+    $relative = substr($class, strlen($prefix));
+    $file = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR
+        . str_replace('\\', DIRECTORY_SEPARATOR, $relative) . '.php';
+    if (file_exists($file)) {
+        require_once $file;
+    }
+});
+
+use App\Core\Router;
+use App\Controllers\GameController;
+use App\Controllers\AdminController;
+
+$router = new Router();
+$router->get('home', [GameController::class, 'index']);
+$router->get('questions', [GameController::class, 'listQuestions']);
+$router->get('sync_pull', [GameController::class, 'syncPull']);
+$router->post('check', [GameController::class, 'checkAnswer']);
+$router->post('sync_push', [GameController::class, 'syncPush']);
+$router->post('store', [AdminController::class, 'storeQuestion']);
+$router->post('delete', [AdminController::class, 'deleteQuestion']);
+
+$router->dispatch();

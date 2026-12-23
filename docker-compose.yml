@@ -1,0 +1,13 @@
+services:
+  family100_app:
+    build: .
+    container_name: family100_app
+    restart: unless-stopped
+    volumes:
+      - ./database:/var/www/html/database
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

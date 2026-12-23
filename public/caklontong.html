@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTS — Teka-Teki Logika &amp; Ketelitian</title>
+    <link rel="icon" type="image/svg+xml" href="assets/img/caklontong-logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css?v=26">
+    <style>
+        .cl-badge-wib {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 12px;
+            border-radius: 999px;
+            background: #FEF3C7;
+            border: 1px solid #FDE68A;
+            color: #B45309;
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+        }
+        .cl-tiles-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px 18px;
+            padding: 18px 12px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            min-height: 112px;
+        }
+        .cl-word-group {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+        .cl-tile {
+            width: clamp(46px, 5.2vw, 66px);
+            height: clamp(54px, 6.2vw, 74px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: inherit;
+            font-size: clamp(1.5rem, 2.4vw, 2.2rem);
+            font-weight: 900;
+            border-radius: 12px;
+            border: 2px solid #0284C7;
+            background: linear-gradient(180deg, #0284C7 0%, #0369A1 100%);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.22s ease, box-shadow 0.18s ease;
+        }
+        .cl-tile.hidden-letter:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 18px rgba(2, 132, 199, 0.32);
+            color: rgba(255, 255, 255, 0.75);
+        }
+        .cl-tile.clue {
+            background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
+            border-color: #FBBF24;
+            color: #FFFFFF;
+        }
+        .cl-tile.revealed {
+            background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+            border-color: #6EE7B7;
+            animation: flipReveal 0.45s ease;
+            cursor: default;
+        }
+        .cl-tile.hidden-letter {
+            color: rgba(255, 255, 255, 0.35);
+        }
+        .cl-clue-btn {
+            font-family: inherit;
+            cursor: pointer;
+            background: #FFFBEB;
+            border-color: #FDE68A;
+            color: #92400E;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        .cl-clue-btn:hover {
+            background: #FEF3C7;
+            transform: translateY(-1px);
+        }
+        .cl-reason-box {
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: #FFFBEB;
+            border: 1.5px solid #FDE68A;
+            color: #92400E;
+            font-size: 0.96rem;
+            line-height: 1.45;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .cl-reason-box[hidden] { display: none; }
+        .cl-reason-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #F59E0B;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .cl-meta-chips {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .cl-chip {
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: #F0FDFA;
+            border: 1px solid #CCFBF1;
+            color: #0F766E;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-logo-wrap">
+                <img src="assets/img/caklontong-logo.svg" alt="Logo TTS" class="brand-logo" style="width:auto; height:44px;">
+            </div>
+            <div>
+                <h1 class="brand-title">TTS <span class="cl-badge-wib">LOGIKA</span></h1>
+                <p class="brand-sub">Teka-Teki Logika &amp; Ketelitian</p>
+            </div>
+        </div>
+
+        <div class="topbar-controls">
+            <select id="cl-category" class="select-control" aria-label="Pilih Kategori TTS" style="max-width: 195px;"></select>
+            <select id="cl-select" class="select-control" aria-label="Pilih Soal TTS"></select>
+            <button type="button" id="cl-random" class="btn btn-secondary">Acak Soal</button>
+            <a href="pilih-game.html" class="btn btn-secondary" style="text-decoration:none;" title="Kembali ke Halaman Pilih Game">🏠 Pilih Game</a>
+            <a href="index.php?play=1" class="btn btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; padding:4px 10px;" title="Mainkan Family 100"><img src="assets/img/family100-logo.svg" alt="Family 100" style="height:22px; width:auto; border-radius:4px;"><span>Family 100</span></a>
+            <a href="tebakgambar.html" class="btn btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; padding:4px 10px;" title="Mainkan Tebak Gambar"><img src="assets/img/tebakgambar-logo.svg" alt="Tebak Gambar" style="height:22px; width:auto; border-radius:4px;"><span>Tebak Gambar</span></a>
+            <button type="button" id="cl-hp-btn" class="btn btn-secondary" title="Buka Contekan & Clue di HP">📱 Contekan HP</button>
+            <button type="button" id="cl-sound" class="btn btn-icon" aria-pressed="true" title="Suara Aktif">🔊</button>
+            <button type="button" id="cl-fullscreen" class="btn btn-icon" title="Layar Penuh">⛶</button>
+        </div>
+    </header>
+
+    <main class="stage">
+        <section id="studio-arena" class="studio-arena">
+            <aside class="panel studio-wing wing-left" aria-label="Podium Kiri">
+                <span class="wing-label">PODIUM KIRI</span>
+                <div id="teams-left" class="wing-podiums"></div>
+            </aside>
+
+            <div class="studio-center">
+                <section class="studio-screen tv-cabinet" aria-label="Papan Kuis TTS">
+                    <div class="tv-top-bar">
+                        <span class="tv-live-pill"><i class="tv-live-dot" aria-hidden="true"></i> LIVE • STUDIO</span>
+                        <span class="tv-brand-pill">🧩 PAPAN KUIS TTS</span>
+                        <span class="tv-survey-pill" id="cl-count-badge">15 SOAL</span>
+                    </div>
+
+                    <div class="tv-display" style="grid-template-rows: auto auto auto auto auto auto auto; align-content: center; gap: 10px;">
+                        <div class="question-banner">
+                            <span id="cl-q-num" class="question-badge">Soal #1</span>
+                            <h2 id="cl-q-text" class="question-text">Memuat soal TTS...</h2>
+                        </div>
+
+                        <div class="cl-meta-chips">
+                            <span class="cl-chip" id="cl-length-chip">Panjang: 6 Huruf</span>
+                            <button type="button" class="cl-chip cl-clue-btn" id="cl-clue-chip" title="Klik untuk membuka clue sedikit demi sedikit">🤫 Clue Tersembunyi (Klik buka 1/2)</button>
+                        </div>
+
+                        <div id="cl-hp-cheat-card" class="cl-reason-box" style="background: #f0fdf4; border-color: #86efac; text-align: left;" hidden>
+                            <div class="cl-reason-icon">📱</div>
+                            <div style="display:flex; flex-direction:column; gap:4px; font-size:0.86rem; line-height:1.45;">
+                                <strong style="color:#166534;">CONTEKAN HP HOST (RAHASIA) <span id="cl-hp-type" style="margin-left:6px; padding:2px 8px; border-radius:999px; font-size:0.75rem; background:#dcfce7;">-</span></strong>
+                                <div><strong>Jawaban Asli:</strong> <span id="cl-hp-answer" style="font-weight:800; color:#b91c1c; letter-spacing:1px;">-</span></div>
+                                <div><strong>Pancingan Jebakan:</strong> <span id="cl-hp-trap" style="font-weight:700; color:#92400e;">-</span></div>
+                                <div><strong>Clue 1 (Tipis):</strong> <span id="cl-hp-clue1">-</span></div>
+                                <div><strong>Clue 2 (Mengarah):</strong> <span id="cl-hp-clue2">-</span></div>
+                                <div><strong>Alasan Logika:</strong> <span id="cl-hp-reason">-</span></div>
+                            </div>
+                        </div>
+
+                        <div id="cl-tiles" class="cl-tiles-wrap" aria-live="polite"></div>
+
+                        <div id="cl-reason-box" class="cl-reason-box" hidden>
+                            <div class="cl-reason-icon">🤣</div>
+                            <div style="flex:1;">
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                                    <strong>🎤 Penjelasan Resmi Cak Lontong (Dilarang Protes!):</strong>
+                                    <button type="button" id="cl-protest-btn" class="btn btn-secondary btn-sm" style="padding:2px 10px; font-size:0.76rem;">😤 Peserta Protes!</button>
+                                </div>
+                                <div id="cl-reason-text"></div>
+                                <div id="cl-protest-reply" style="margin-top:6px; font-size:0.84rem; font-weight:700; color:#b91c1c;" hidden></div>
+                            </div>
+                        </div>
+
+                        <div class="turn-bar" id="cl-turn-bar">
+                            <span class="turn-dot"></span>
+                            <span id="active-turn-label">Giliran Menjawab: Tim Merah</span>
+                        </div>
+
+                        <form id="cl-form" class="answer-form" autocomplete="off">
+                            <input type="text" id="cl-input" class="answer-input" placeholder="Ketik jawaban yang masuk akal (atau nggak masuk akal)..." maxlength="60" required>
+                            <button type="submit" id="btn-submit" class="btn btn-primary">Cek Jawaban</button>
+                        </form>
+                        <p id="cl-feedback" class="feedback-msg" role="status" aria-live="polite"></p>
+                    </div>
+                </section>
+
+                <div class="panel studio-controls-bar">
+                    <button type="button" id="btn-add-team" class="btn btn-primary btn-sm">+ Tambah Tim</button>
+                    <select id="cl-preopen-select" class="select-control" style="height:34px; font-size:0.8rem;" title="Jumlah kartu huruf terbuka sebelum/saat soal diberikan">
+                        <option value="default">🃏 Awal: Jebakan</option>
+                        <option value="0">🃏 Awal: 0 Huruf</option>
+                        <option value="1">🃏 Awal: 1 Huruf</option>
+                        <option value="2">🃏 Awal: 2 Huruf</option>
+                        <option value="3">🃏 Awal: 3 Huruf</option>
+                        <option value="4">🃏 Awal: 4 Huruf</option>
+                    </select>
+                    <button type="button" id="cl-toggle-question" class="btn btn-secondary btn-sm" title="Sembunyikan/tampilkan teks soal sebelum buka kartu">🙈 Tutup Soal</button>
+                    <button type="button" id="cl-hint-letter" class="btn btn-secondary btn-sm">💡 Buka 1 Huruf</button>
+                    <button type="button" id="cl-tetot" class="btn btn-danger btn-sm">✕ MIKIRRR! (Salah)</button>
+                    <button type="button" id="cl-reveal" class="btn btn-secondary btn-sm">🏳️ Menyerah / Buka</button>
+                    <button type="button" id="cl-next" class="btn btn-secondary btn-sm">Soal Berikutnya ➡</button>
+                    <button type="button" id="cl-reset-scores" class="btn btn-secondary btn-sm">Reset Skor</button>
+                </div>
+            </div>
+
+            <aside class="panel studio-wing wing-right" aria-label="Podium Kanan">
+                <span class="wing-label">PODIUM KANAN</span>
+                <div id="teams-right" class="wing-podiums"></div>
+            </aside>
+        </section>
+    </main>
+
+    <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+    <div id="wrong-overlay" class="wrong-overlay" aria-hidden="true">
+        <div class="wrong-x-wrap">
+            <div class="wrong-x">✕</div>
+            <div class="wrong-label">MIKIRRR!</div>
+        </div>
+    </div>
+
+    <div id="cl-hp-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cl-hp-modal-title" hidden>
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2 id="cl-hp-modal-title">📱 Contekan &amp; Clue di HP Host</h2>
+                <button type="button" id="cl-hp-close" class="btn btn-icon" aria-label="Tutup">&times;</button>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+                <p style="font-size:0.88rem; color:var(--text-secondary); margin:0;">
+                    Layar TV sengaja menyembunyikan clue, huruf awal, dan jawaban asli agar peserta tidak nyontek. Buka link di bawah ini di HP Host untuk melihat semua contekan lengkap!
+                </p>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="cl-hp-url" class="answer-input" readonly style="font-size:0.8rem;">
+                    <button type="button" id="cl-copy-hp-url" class="btn btn-primary btn-sm">Salin Link</button>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+                    <a href="contekan.html#caklontong" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration:none;">📜 Buku Contekan Lengkap</a>
+                    <a id="cl-open-hp-tab" href="?mode=host" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration:none;">Buka Mode HP di Tab Baru</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/shared-scoreboard.js?v=1"></script>
+    <script src="assets/js/caklontong.js?v=19"></script>
+</body>
+</html>
