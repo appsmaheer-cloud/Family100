@@ -27,13 +27,10 @@
             <select id="category-select" class="select-control" aria-label="Pilih Kategori Soal" style="max-width: 210px;"></select>
             <label for="question-select" class="sr-only">Pilih Pertanyaan</label>
             <select id="question-select" class="select-control" aria-label="Pilih Pertanyaan"></select>
-            <button type="button" id="btn-random" class="btn btn-secondary" title="Pilih soal acak">Acak Soal</button>
+            <button type="button" id="btn-random" class="btn btn-secondary" title="Pilih soal acak">Acak</button>
             <button type="button" id="btn-manage" class="btn btn-secondary">Kelola Soal</button>
             <button type="button" id="btn-live" class="btn btn-secondary" title="Kontrol Live HP ke Desktop">📡 Live</button>
             <button type="button" id="btn-stage-clean" class="btn btn-primary" title="Tampilan Panggung LED Bersih">📺 Panggung</button>
-            <a href="pilih-game.html" class="btn btn-secondary" style="text-decoration:none;" title="Kembali ke Halaman Pilih Game">🏠 Game</a>
-            <a href="caklontong.html" class="btn btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; padding:4px 10px;" title="Mainkan TTS"><img src="assets/img/caklontong-logo.svg" alt="TTS" style="height:24px; width:auto; border-radius:4px;"><span>TTS</span></a>
-            <a href="tebakgambar.html" class="btn btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; padding:4px 10px;" title="Mainkan Tebak Gambar"><img src="assets/img/tebakgambar-logo.svg" alt="Tebak Gambar" style="height:24px; width:auto; border-radius:4px;"><span>Tebak Gambar</span></a>
             <button type="button" id="btn-sound" class="btn btn-icon" aria-pressed="true" title="Suara Aktif">🔊</button>
             <button type="button" id="btn-fullscreen" class="btn btn-icon" title="Layar Penuh">⛶</button>
             <button type="button" id="btn-theme" class="btn btn-icon" aria-pressed="false" title="Ganti Tema">☀️</button>
