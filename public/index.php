@@ -5,6 +5,21 @@ header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: same-origin');
 
+// Halaman utama (/) menampilkan Landing Hub 3D untuk seluruh permainan
+if (
+    ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
+    && empty($_GET['action'])
+    && empty($_GET['play'])
+    && empty($_GET['room'])
+) {
+    $hubFile = __DIR__ . DIRECTORY_SEPARATOR . 'pilih-game.html';
+    if (file_exists($hubFile)) {
+        header('Content-Type: text/html; charset=utf-8');
+        readfile($hubFile);
+        exit;
+    }
+}
+
 spl_autoload_register(function (string $class): void {
     $prefix = 'App\\';
     if (strncmp($prefix, $class, strlen($prefix)) !== 0) {

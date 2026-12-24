@@ -7,10 +7,10 @@
 
 :root,
 [data-theme="light"] {
-    --st-bg: #f4f6f9;
-    --st-topbar: #ffffff;
-    --st-surface: #ffffff;
-    --st-surface-alt: #f8fafc;
+    --st-bg: transparent;
+    --st-topbar: rgba(255, 255, 255, 0.92);
+    --st-surface: rgba(255, 255, 255, 0.92);
+    --st-surface-alt: rgba(248, 250, 252, 0.94);
     --st-border: #dbe2eb;
     --st-lip: #cbd5e1;
     --st-text: #0f172a;
@@ -26,12 +26,12 @@
 }
 
 [data-theme="dark"] {
-    --st-bg: #0f172a;
-    --st-topbar: #111c33;
-    --st-surface: #1e293b;
-    --st-surface-alt: #162235;
+    --st-bg: transparent;
+    --st-topbar: rgba(11, 22, 42, 0.9);
+    --st-surface: rgba(15, 30, 56, 0.88);
+    --st-surface-alt: rgba(22, 34, 53, 0.9);
     --st-border: #334155;
-    --st-lip: #0b1220;
+    --st-lip: #091324;
     --st-text: #f8fafc;
     --st-muted: #94a3b8;
     --st-tile: #1d56c6;
@@ -42,6 +42,21 @@
     --st-active: #eab308;
     --st-danger: #c81e1e;
     --st-danger-lip: #9b1c1c;
+}
+
+#studio-3d-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.topbar,
+.stage {
+    position: relative;
+    z-index: 2;
 }
 
 /* Normal document flow — eliminates all overlap bugs permanently */

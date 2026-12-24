@@ -1,57 +1,103 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pilih Game</title>
+    <title>Studio Kuis — Pilih Permainan</title>
     <link rel="icon" type="image/svg+xml" href="assets/img/family100-logo.svg">
     <style>
+        :root,
+        [data-theme="light"] {
+            --surface: rgba(255, 255, 255, 0.92);
+            --border: #dbe2eb;
+            --lip: #cbd5e1;
+            --text: #0f172a;
+            --muted: #475569;
+            --accent: #1d56c6;
+            --accent-hover: #1746a6;
+            --chip-bg: #f1f5f9;
+        }
+        [data-theme="dark"] {
+            --surface: rgba(15, 30, 56, 0.88);
+            --border: #334155;
+            --lip: #091324;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --chip-bg: #1e293b;
+        }
         * { box-sizing: border-box; }
         body {
             margin: 0;
             min-height: 100vh;
             font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-            background: #f8fafc;
-            color: #0f172a;
+            color: var(--text);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             padding: 32px 20px;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        #studio-3d-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
         }
         .wrap {
+            position: relative;
+            z-index: 2;
             width: 100%;
-            max-width: 980px;
+            max-width: 1020px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 18px;
         }
         header {
             display: flex;
             flex-wrap: wrap;
-            align-items: flex-end;
+            align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid #e2e8f0;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-bottom: 3px solid var(--lip);
+            border-radius: 10px;
+            padding: 16px 22px;
         }
         h1 {
             margin: 0;
-            font-size: 1.75rem;
+            font-size: 1.55rem;
             font-weight: 700;
-            letter-spacing: -0.02em;
-            color: #0f172a;
+            letter-spacing: -0.015em;
+            color: var(--text);
         }
         .sub {
-            margin: 4px 0 0;
-            font-size: 0.92rem;
-            color: #475569;
+            margin: 3px 0 0;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        .btn-theme {
+            padding: 7px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--chip-bg);
+            color: var(--text);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
         }
         .scoreboard {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 12px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 18px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -61,7 +107,7 @@
         .sb-label {
             font-size: 0.82rem;
             font-weight: 600;
-            color: #475569;
+            color: var(--muted);
         }
         .sb-list {
             display: flex;
@@ -74,35 +120,31 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 5px 10px;
+            padding: 5px 11px;
             border-radius: 6px;
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
+            background: var(--chip-bg);
+            border: 1px solid var(--border);
             font-size: 0.84rem;
             font-weight: 600;
-            color: #0f172a;
+            color: var(--text);
         }
         .sb-chip.active {
-            border-color: #1d4ed8;
-            background: #eff6ff;
+            border-color: var(--accent);
         }
         .sb-score {
             font-weight: 700;
-            color: #1d4ed8;
+            color: var(--accent);
             font-variant-numeric: tabular-nums;
         }
         .btn-reset {
             padding: 6px 12px;
             border-radius: 6px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #334155;
+            border: 1px solid var(--border);
+            background: var(--chip-bg);
+            color: var(--text);
             font-size: 0.8rem;
             font-weight: 600;
             cursor: pointer;
-        }
-        .btn-reset:hover {
-            background: #f1f5f9;
         }
         .grid {
             display: grid;
@@ -115,29 +157,31 @@
         .card {
             text-decoration: none;
             color: inherit;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-bottom: 4px solid var(--lip);
+            border-radius: 10px;
             padding: 20px;
             display: flex;
             flex-direction: column;
             gap: 14px;
-            transition: border-color 0.15s ease;
+            transition: transform 0.14s ease, border-color 0.14s ease;
         }
         .card:hover {
-            border-color: #1d4ed8;
+            transform: translateY(-3px);
+            border-color: var(--accent);
         }
         .logo-box {
-            height: 84px;
-            border-radius: 6px;
-            background: #0b192c;
+            height: 86px;
+            border-radius: 8px;
+            background: #0f2442;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 12px;
         }
         .logo-box img {
-            max-height: 60px;
+            max-height: 62px;
             max-width: 86%;
             object-fit: contain;
         }
@@ -145,13 +189,13 @@
             margin: 0;
             font-size: 1.15rem;
             font-weight: 700;
-            color: #0f172a;
+            color: var(--text);
         }
         .card p {
             margin: 6px 0 0;
             font-size: 0.88rem;
             line-height: 1.5;
-            color: #475569;
+            color: var(--muted);
         }
         .cta {
             margin-top: auto;
@@ -162,21 +206,25 @@
             border-radius: 6px;
             font-size: 0.86rem;
             font-weight: 600;
-            background: #1d4ed8;
+            background: var(--accent);
+            border-bottom: 3px solid #12398a;
             color: #ffffff;
         }
         .card:hover .cta {
-            background: #1e40af;
+            background: var(--accent-hover);
         }
     </style>
 </head>
 <body>
+    <canvas id="studio-3d-canvas" aria-hidden="true"></canvas>
+
     <main class="wrap">
         <header>
             <div>
-                <h1>Pilih Permainan</h1>
-                <p class="sub">Kumpulan kuis interaktif untuk acara kantor, pelatihan, dan layar proyektor.</p>
+                <h1>Studio Kuis Interaktif</h1>
+                <p class="sub">Pilih permainan untuk layar acara, ruang rapat, atau proyektor.</p>
             </div>
+            <button type="button" id="hub-theme-btn" class="btn-theme">Mode Gelap</button>
         </header>
 
         <section class="scoreboard" aria-label="Skor Tim">
@@ -186,13 +234,13 @@
         </section>
 
         <section class="grid" aria-label="Daftar Permainan">
-            <a href="./index.php" class="card">
+            <a href="./index.php?play=family100" class="card">
                 <div class="logo-box">
                     <img src="assets/img/family100-logo.svg" alt="Family 100">
                 </div>
                 <div>
                     <h2>Family 100</h2>
-                    <p>Tebak jawaban survei teratas dalam format papan dua kolom untuk dua tim atau lebih.</p>
+                    <p>Tebak jawaban survei teratas dalam panggung studio 3D dengan papan dua kolom dan skor tim.</p>
                 </div>
                 <span class="cta">Buka Family 100</span>
             </a>
@@ -203,7 +251,7 @@
                 </div>
                 <div>
                     <h2>TTS Logika</h2>
-                    <p>Teka-teki silang santai dengan huruf petunjuk dan jawaban logika tak terduga.</p>
+                    <p>Teka-teki silang santai dengan huruf petunjuk bertahap dan panduan khusus Host.</p>
                 </div>
                 <span class="cta">Buka TTS Logika</span>
             </a>
@@ -214,18 +262,37 @@
                 </div>
                 <div>
                     <h2>Tebak Gambar</h2>
-                    <p>Tantangan menebak kata dan ilusi visual dari gambar yang ditampilkan di layar.</p>
+                    <p>Tantangan menebak kata dan ilusi visual dari gambar yang ditampilkan di layar panggung.</p>
                 </div>
                 <span class="cta">Buka Tebak Gambar</span>
             </a>
         </section>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="assets/js/studio-3d.js?v=1"></script>
     <script src="assets/js/shared-scoreboard.js?v=1"></script>
     <script>
         (function () {
             const listEl = document.getElementById('hub-score-list');
             const resetBtn = document.getElementById('hub-reset-scores');
+            const themeBtn = document.getElementById('hub-theme-btn');
+
+            function syncThemeLabel() {
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                themeBtn.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+            }
+            const savedTheme = localStorage.getItem('f100_theme');
+            if (savedTheme === 'dark' || savedTheme === 'light') {
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            }
+            syncThemeLabel();
+            themeBtn.addEventListener('click', () => {
+                const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', next);
+                try { localStorage.setItem('f100_theme', next); } catch (e) {}
+                syncThemeLabel();
+            });
 
             function render(board) {
                 if (!listEl || !board) return;

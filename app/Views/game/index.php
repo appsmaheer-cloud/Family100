@@ -9,9 +9,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css?v=30">
-    <link rel="stylesheet" href="assets/css/stage-pro.css?v=4">
+    <link rel="stylesheet" href="assets/css/stage-pro.css?v=5">
 </head>
 <body>
+    <canvas id="studio-3d-canvas" aria-hidden="true"></canvas>
     <header class="topbar">
         <div class="brand">
             <div class="brand-logo-wrap">
@@ -249,6 +250,8 @@
     <script src="assets/js/shared-scoreboard.js?v=1"></script>
     <script src="assets/js/family100-data.js?v=1"></script>
     <button type="button" id="btn-exit-stage" class="btn btn-secondary btn-sm">✕ Keluar Mode Panggung</button>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="assets/js/studio-3d.js?v=1"></script>
     <script src="assets/js/app.js?v=21"></script>
     <script>
         (function () {
