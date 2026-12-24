@@ -3564,3 +3564,48 @@ body {
     font-size: 0.62rem;
     padding: 2px 6px;
 }
+
+/* Clean Stage LED Override */
+.studio-host {
+    display: none !important;
+}
+.tv-display .question-banner {
+    text-align: center;
+    justify-content: center;
+    border-radius: 10px;
+}
+.tv-display .question-text {
+    font-size: clamp(1.25rem, 2.2vw, 2rem);
+    letter-spacing: 0.01em;
+}
+.answer-slot {
+    background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+    border: 1.5px solid #38bdf8;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.18);
+}
+.answer-slot.revealed {
+    background: linear-gradient(180deg, #059669 0%, #047857 100%);
+    border-color: #34d399;
+    box-shadow: 0 2px 10px rgba(5, 150, 105, 0.28);
+}
+body.stage-clean .topbar,
+body.stage-clean .studio-controls-bar,
+body.stage-clean .center-meta-row,
+body.stage-clean .survey-list-header,
+body.stage-clean .turn-bar {
+    display: none !important;
+}
+body.stage-clean .stage {
+    padding-top: 14px;
+}
+#btn-exit-stage {
+    display: none;
+    position: fixed;
+    top: 10px;
+    right: 12px;
+    z-index: 9999;
+    opacity: 0.8;
+}
+body.stage-clean #btn-exit-stage {
+    display: inline-flex;
+}

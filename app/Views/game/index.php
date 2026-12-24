@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=27">
+    <link rel="stylesheet" href="assets/css/style.css?v=28">
 </head>
 <body>
     <header class="topbar">
@@ -30,7 +30,8 @@
             <button type="button" id="btn-random" class="btn btn-secondary" title="Pilih soal acak">Acak Soal</button>
             <button type="button" id="btn-manage" class="btn btn-secondary">Kelola Soal</button>
             <button type="button" id="btn-live" class="btn btn-secondary" title="Kontrol Live HP ke Desktop">📡 Live</button>
-            <a href="pilih-game.html" class="btn btn-secondary" style="text-decoration:none;" title="Kembali ke Halaman Pilih Game">🏠 Pilih Game</a>
+            <button type="button" id="btn-stage-clean" class="btn btn-primary" title="Tampilan Panggung LED Bersih">📺 Panggung</button>
+            <a href="pilih-game.html" class="btn btn-secondary" style="text-decoration:none;" title="Kembali ke Halaman Pilih Game">🏠 Game</a>
             <a href="caklontong.html" class="btn btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; padding:4px 10px;" title="Mainkan TTS"><img src="assets/img/caklontong-logo.svg" alt="TTS" style="height:24px; width:auto; border-radius:4px;"><span>TTS</span></a>
             <a href="tebakgambar.html" class="btn btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; padding:4px 10px;" title="Mainkan Tebak Gambar"><img src="assets/img/tebakgambar-logo.svg" alt="Tebak Gambar" style="height:24px; width:auto; border-radius:4px;"><span>Tebak Gambar</span></a>
             <button type="button" id="btn-sound" class="btn btn-icon" aria-pressed="true" title="Suara Aktif">🔊</button>
@@ -50,12 +51,6 @@
             <!-- Tengah: Layar TV Soal & List Hasil Survei + Host + Kontrol -->
             <div class="studio-center">
                 <section class="studio-screen tv-cabinet" aria-label="Layar TV Soal dan Hasil Survei">
-                    <div class="tv-top-bar">
-                        <span class="tv-live-pill"><i class="tv-live-dot" aria-hidden="true"></i> LIVE • STUDIO</span>
-                        <span class="tv-brand-pill">📺 PAPAN SURVEI FAMILY 100</span>
-                        <span class="tv-survey-pill">100 RESPONDEN</span>
-                    </div>
-
                     <div class="tv-display">
                         <div class="question-banner" aria-live="polite">
                             <span id="question-number" class="question-badge">Soal #1</span>
@@ -254,6 +249,15 @@
     </script>
     <script src="assets/js/shared-scoreboard.js?v=1"></script>
     <script src="assets/js/family100-data.js?v=1"></script>
+    <button type="button" id="btn-exit-stage" class="btn btn-secondary btn-sm">✕ Keluar Mode Panggung</button>
     <script src="assets/js/app.js?v=20"></script>
+    <script>
+        (function () {
+            var enterBtn = document.getElementById('btn-stage-clean');
+            var exitBtn = document.getElementById('btn-exit-stage');
+            if (enterBtn) enterBtn.addEventListener('click', function () { document.body.classList.add('stage-clean'); });
+            if (exitBtn) exitBtn.addEventListener('click', function () { document.body.classList.remove('stage-clean'); });
+        })();
+    </script>
 </body>
 </html>
