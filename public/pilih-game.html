@@ -3,297 +3,220 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Studio Kuis Interaktif — Pilih Game</title>
+    <title>Pilih Game</title>
     <link rel="icon" type="image/svg+xml" href="assets/img/family100-logo.svg">
     <style>
-        :root {
-            --bg: radial-gradient(ellipse at 50% 0%, #123e8a 0%, #081e47 48%, #040d21 100%);
-            --surface: rgba(8, 25, 58, 0.82);
-            --surface-hover: rgba(14, 38, 86, 0.94);
-            --border: rgba(125, 211, 252, 0.28);
-            --border-strong: rgba(125, 211, 252, 0.72);
-            --text: #f8fafc;
-            --muted: #93c5fd;
-            --body: #cbd5e1;
-            --gold: #fbbf24;
-        }
         * { box-sizing: border-box; }
         body {
             margin: 0;
             min-height: 100vh;
             font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-            background: var(--bg);
-            background-attachment: fixed;
-            color: var(--text);
+            background: #f8fafc;
+            color: #0f172a;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 36px 20px;
-            -webkit-font-smoothing: antialiased;
+            padding: 32px 20px;
         }
-        .hub-wrap {
+        .wrap {
             width: 100%;
-            max-width: 1080px;
+            max-width: 980px;
             display: flex;
             flex-direction: column;
-            gap: 24px;
-            align-items: center;
+            gap: 20px;
         }
-        .hub-header {
-            text-align: center;
-            max-width: 640px;
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #e2e8f0;
         }
-        .hub-kicker {
-            display: inline-block;
-            padding: 5px 14px;
-            border-radius: 999px;
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(125, 211, 252, 0.42);
-            color: #bae6fd;
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            margin-bottom: 12px;
-        }
-        .hub-title {
+        h1 {
             margin: 0;
-            font-size: clamp(1.9rem, 3.6vw, 2.75rem);
-            font-weight: 800;
+            font-size: 1.75rem;
+            font-weight: 700;
             letter-spacing: -0.02em;
-            color: #ffffff;
+            color: #0f172a;
         }
-        .hub-sub {
-            margin: 10px 0 0;
-            color: var(--body);
-            font-size: 0.98rem;
-            line-height: 1.55;
+        .sub {
+            margin: 4px 0 0;
+            font-size: 0.92rem;
+            color: #475569;
         }
-        .hub-scoreboard {
-            width: 100%;
-            background: var(--surface);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 14px 20px;
+        .scoreboard {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 16px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
         }
-        .hub-score-meta {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
+        .sb-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #475569;
         }
-        .hub-score-title {
-            margin: 0;
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: var(--gold);
-            letter-spacing: 0.02em;
-        }
-        .hub-score-hint {
-            margin: 0;
-            font-size: 0.76rem;
-            color: var(--body);
-        }
-        .hub-score-list {
+        .sb-list {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
             gap: 8px;
             flex: 1;
             justify-content: center;
         }
-        .hub-team-chip {
+        .sb-chip {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 12px;
-            border-radius: 10px;
-            background: rgba(15, 42, 92, 0.7);
-            border: 1px solid var(--border);
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
             font-size: 0.84rem;
             font-weight: 600;
-            color: #f1f5f9;
+            color: #0f172a;
         }
-        .hub-team-chip.active {
-            border-color: var(--gold);
-            background: rgba(251, 191, 36, 0.14);
+        .sb-chip.active {
+            border-color: #1d4ed8;
+            background: #eff6ff;
         }
-        .hub-team-score {
-            padding: 2px 8px;
-            border-radius: 6px;
-            background: rgba(0, 0, 0, 0.35);
-            color: #ffffff;
-            font-weight: 800;
+        .sb-score {
+            font-weight: 700;
+            color: #1d4ed8;
             font-variant-numeric: tabular-nums;
         }
-        .hub-reset-btn {
-            padding: 7px 14px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: rgba(15, 42, 92, 0.7);
-            color: #e2e8f0;
-            font-size: 0.78rem;
+        .btn-reset {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.8rem;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.15s ease, border-color 0.15s ease;
         }
-        .hub-reset-btn:hover {
-            background: rgba(220, 38, 38, 0.25);
-            border-color: rgba(248, 113, 113, 0.65);
-            color: #ffffff;
+        .btn-reset:hover {
+            background: #f1f5f9;
         }
-        .hub-grid {
-            width: 100%;
+        .grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
+            gap: 16px;
         }
-        @media (max-width: 860px) {
-            .hub-grid { grid-template-columns: 1fr; }
+        @media (max-width: 820px) {
+            .grid { grid-template-columns: 1fr; }
         }
-        .game-card {
+        .card {
             text-decoration: none;
             color: inherit;
-            background: var(--surface);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 26px 22px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
-            gap: 16px;
-            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+            gap: 14px;
+            transition: border-color 0.15s ease;
         }
-        .game-card:hover {
-            transform: translateY(-4px);
-            background: var(--surface-hover);
-            border-color: var(--border-strong);
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        .card:hover {
+            border-color: #1d4ed8;
         }
-        .game-card.is-featured {
-            border-color: rgba(96, 165, 250, 0.65);
-        }
-        .game-logo-box {
-            width: 100%;
-            height: 92px;
-            border-radius: 12px;
-            background: rgba(4, 14, 34, 0.55);
-            border: 1px solid rgba(125, 211, 252, 0.18);
+        .logo-box {
+            height: 84px;
+            border-radius: 6px;
+            background: #0b192c;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 12px;
         }
-        .game-logo {
-            max-height: 68px;
-            max-width: 88%;
-            width: auto;
+        .logo-box img {
+            max-height: 60px;
+            max-width: 86%;
             object-fit: contain;
         }
-        .game-name {
+        .card h2 {
             margin: 0;
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: #ffffff;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #0f172a;
         }
-        .game-subtitle {
-            margin: 4px 0 0;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-        }
-        .game-desc {
-            margin: 10px 0 0;
+        .card p {
+            margin: 6px 0 0;
             font-size: 0.88rem;
-            line-height: 1.55;
-            color: var(--body);
+            line-height: 1.5;
+            color: #475569;
         }
-        .game-cta {
+        .cta {
             margin-top: auto;
-            width: 100%;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            padding: 11px 16px;
-            border-radius: 10px;
-            font-size: 0.88rem;
-            font-weight: 700;
-            background: linear-gradient(180deg, #1d74f5 0%, #0b4db8 100%);
-            border: 1px solid #93c5fd;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            background: #1d4ed8;
             color: #ffffff;
         }
-        .game-card.cl .game-cta {
-            background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
-            border-color: #fde68a;
-        }
-        .game-card.tg .game-cta {
-            background: linear-gradient(180deg, #8b5cf6 0%, #5b21b6 100%);
-            border-color: #ddd6fe;
+        .card:hover .cta {
+            background: #1e40af;
         }
     </style>
 </head>
 <body>
-    <main class="hub-wrap">
-        <header class="hub-header">
-            <span class="hub-kicker">STUDIO KUIS INTERAKTIF</span>
-            <h1 class="hub-title">Pilih Permainan</h1>
-            <p class="hub-sub">Tampilan bersih siap proyektor &amp; panggung. Skor tim otomatis terbawa saat berpindah antar game.</p>
+    <main class="wrap">
+        <header>
+            <div>
+                <h1>Pilih Permainan</h1>
+                <p class="sub">Kumpulan kuis interaktif untuk acara kantor, pelatihan, dan layar proyektor.</p>
+            </div>
         </header>
 
-        <section class="hub-scoreboard" aria-label="Klasemen Skor Tim Saat Ini">
-            <div class="hub-score-meta">
-                <h2 class="hub-score-title">🏆 Skor Tim Berjalan</h2>
-                <p class="hub-score-hint">Tersinkron otomatis lintas game</p>
-            </div>
-            <div id="hub-score-list" class="hub-score-list"></div>
-            <button type="button" id="hub-reset-scores" class="hub-reset-btn">Reset Skor</button>
+        <section class="scoreboard" aria-label="Skor Tim">
+            <span class="sb-label">Skor Tim Berjalan</span>
+            <div id="hub-score-list" class="sb-list"></div>
+            <button type="button" id="hub-reset-scores" class="btn-reset">Reset</button>
         </section>
 
-        <section class="hub-grid" aria-label="Pilihan Game">
-            <a href="./index.php" class="game-card is-featured">
-                <div class="game-logo-box">
-                    <img src="assets/img/family100-logo.svg" alt="Logo Family 100" class="game-logo">
+        <section class="grid" aria-label="Daftar Permainan">
+            <a href="./index.php" class="card">
+                <div class="logo-box">
+                    <img src="assets/img/family100-logo.svg" alt="Family 100">
                 </div>
                 <div>
-                    <h2 class="game-name">Family 100</h2>
-                    <p class="game-subtitle">Kuis Survei Interaktif</p>
-                    <p class="game-desc">Papan biru studio ala layar LED panggung dengan skor tim, mode panggung bersih, dan kontrol remote HP.</p>
+                    <h2>Family 100</h2>
+                    <p>Tebak jawaban survei teratas dalam format papan dua kolom untuk dua tim atau lebih.</p>
                 </div>
-                <span class="game-cta">Mainkan Family 100 →</span>
+                <span class="cta">Buka Family 100</span>
             </a>
 
-            <a href="./caklontong.html" class="game-card cl">
-                <div class="game-logo-box">
-                    <img src="assets/img/caklontong-logo.svg" alt="Logo TTS" class="game-logo">
+            <a href="./caklontong.html" class="card">
+                <div class="logo-box">
+                    <img src="assets/img/caklontong-logo.svg" alt="TTS Logika">
                 </div>
                 <div>
-                    <h2 class="game-name">TTS Logika</h2>
-                    <p class="game-subtitle">Teka-Teki &amp; Ketelitian</p>
-                    <p class="game-desc">Teka-teki silang logika dengan huruf pancingan, petunjuk bertahap, dan panduan Host yang ringkas.</p>
+                    <h2>TTS Logika</h2>
+                    <p>Teka-teki silang santai dengan huruf petunjuk dan jawaban logika tak terduga.</p>
                 </div>
-                <span class="game-cta">Mainkan TTS →</span>
+                <span class="cta">Buka TTS Logika</span>
             </a>
 
-            <a href="./tebakgambar.html" class="game-card tg">
-                <div class="game-logo-box">
-                    <img src="assets/img/tebakgambar-logo.svg" alt="Logo Tebak Gambar" class="game-logo">
+            <a href="./tebakgambar.html" class="card">
+                <div class="logo-box">
+                    <img src="assets/img/tebakgambar-logo.svg" alt="Tebak Gambar">
                 </div>
                 <div>
-                    <h2 class="game-name">Tebak Gambar</h2>
-                    <p class="game-subtitle">Ilusi Optik &amp; Visual</p>
-                    <p class="game-desc">Tantangan ilusi optik &amp; paduan kata lengkap dengan pembuktian visual yang seru untuk acara tim.</p>
+                    <h2>Tebak Gambar</h2>
+                    <p>Tantangan menebak kata dan ilusi visual dari gambar yang ditampilkan di layar.</p>
                 </div>
-                <span class="game-cta">Mainkan Tebak Gambar →</span>
+                <span class="cta">Buka Tebak Gambar</span>
             </a>
         </section>
     </main>
@@ -304,35 +227,27 @@
             const listEl = document.getElementById('hub-score-list');
             const resetBtn = document.getElementById('hub-reset-scores');
 
-            function renderHubScores(board) {
+            function render(board) {
                 if (!listEl || !board) return;
                 listEl.textContent = '';
                 board.teams.forEach((team, idx) => {
                     const chip = document.createElement('div');
-                    chip.className = 'hub-team-chip' + (idx === board.activeTeam ? ' active' : '');
-
-                    const icon = document.createElement('span');
-                    icon.textContent = team.icon || '🔥';
-
+                    chip.className = 'sb-chip' + (idx === board.activeTeam ? ' active' : '');
                     const name = document.createElement('span');
                     name.textContent = (team.name && team.name.trim()) ? team.name.trim() : ('Tim ' + (idx + 1));
-
                     const score = document.createElement('span');
-                    score.className = 'hub-team-score';
+                    score.className = 'sb-score';
                     score.textContent = String(team.score || 0);
-
-                    chip.append(icon, name, score);
+                    chip.append(name, score);
                     listEl.appendChild(chip);
                 });
             }
 
             if (window.QuizScoreboard) {
-                renderHubScores(window.QuizScoreboard.load());
-                window.QuizScoreboard.subscribe(renderHubScores);
+                render(window.QuizScoreboard.load());
+                window.QuizScoreboard.subscribe(render);
                 if (resetBtn) {
-                    resetBtn.addEventListener('click', () => {
-                        renderHubScores(window.QuizScoreboard.resetScores());
-                    });
+                    resetBtn.addEventListener('click', () => render(window.QuizScoreboard.resetScores()));
                 }
             }
         })();

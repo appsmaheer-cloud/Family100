@@ -8,8 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=29">
-    <link rel="stylesheet" href="assets/css/stage-pro.css?v=1">
+    <link rel="stylesheet" href="assets/css/style.css?v=30">
+    <link rel="stylesheet" href="assets/css/stage-pro.css?v=2">
 </head>
 <body>
     <header class="topbar">
@@ -249,7 +249,7 @@
     <script src="assets/js/shared-scoreboard.js?v=1"></script>
     <script src="assets/js/family100-data.js?v=1"></script>
     <button type="button" id="btn-exit-stage" class="btn btn-secondary btn-sm">✕ Keluar Mode Panggung</button>
-    <script src="assets/js/app.js?v=20"></script>
+    <script src="assets/js/app.js?v=21"></script>
     <script>
         (function () {
             var enterBtn = document.getElementById('btn-stage-clean');
