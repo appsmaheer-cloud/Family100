@@ -32,6 +32,7 @@
             <button type="button" id="btn-manage" class="btn btn-secondary">Kelola Soal</button>
             <button type="button" id="btn-live" class="btn btn-secondary" title="Kontrol Live HP ke Desktop">📡 Live</button>
             <button type="button" id="btn-stage-clean" class="btn btn-primary" title="Tampilan Panggung LED Bersih">📺 Panggung</button>
+            <a href="pilih-game.html" class="btn btn-secondary" style="text-decoration:none;" title="Pilih Game Lain">🎮 Game</a>
             <button type="button" id="btn-sound" class="btn btn-icon" aria-pressed="true" title="Suara Aktif">🔊</button>
             <button type="button" id="btn-fullscreen" class="btn btn-icon" title="Layar Penuh">⛶</button>
             <button type="button" id="btn-theme" class="btn btn-icon" aria-pressed="false" title="Ganti Tema">☀️</button>
