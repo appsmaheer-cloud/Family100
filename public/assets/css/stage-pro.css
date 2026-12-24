@@ -1,0 +1,494 @@
+/* ==========================================================================
+   Family 100 — Broadcast Stage Pro Theme
+   Clean LED Stage Blue (inspired by modern TV survey stage)
+   Zero visual clutter, high contrast, projector & mobile ready
+   ========================================================================== */
+
+:root,
+[data-theme="dark"],
+[data-theme="light"] {
+    --pro-bg: radial-gradient(ellipse at 50% 0%, #123e8a 0%, #081e47 48%, #040d21 100%);
+    --pro-bar-blue: linear-gradient(180deg, #1c78f8 0%, #0d52c4 100%);
+    --pro-bar-blue-hover: linear-gradient(180deg, #2b86ff 0%, #1260db 100%);
+    --pro-bar-revealed: linear-gradient(180deg, #0ea572 0%, #047857 100%);
+    --pro-surface: rgba(8, 25, 58, 0.72);
+    --pro-border: rgba(125, 211, 252, 0.28);
+    --pro-border-strong: rgba(125, 211, 252, 0.72);
+    --pro-gold: #fbbf24;
+    --pro-text: #f8fafc;
+    --pro-muted: #93c5fd;
+}
+
+/* Base Stage Background */
+html,
+body,
+[data-theme="light"] body,
+[data-theme="dark"] body {
+    background: var(--pro-bg) !important;
+    background-attachment: fixed !important;
+    color: var(--pro-text) !important;
+    font-family: "Segoe UI", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Ultra-clean Single-Line Topbar */
+.topbar,
+[data-theme="light"] .topbar {
+    background: rgba(4, 14, 34, 0.86) !important;
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--pro-border) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28) !important;
+    padding: 8px 18px !important;
+    min-height: 58px;
+}
+
+.brand-logo-wrap {
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+.brand-logo {
+    height: 36px !important;
+    width: auto !important;
+}
+
+.brand-title,
+[data-theme="light"] .brand-title {
+    color: #ffffff !important;
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em;
+}
+
+.brand-sub,
+[data-theme="light"] .brand-sub {
+    color: var(--pro-muted) !important;
+    font-size: 0.72rem !important;
+    opacity: 0.85;
+}
+
+.topbar-controls {
+    gap: 6px !important;
+}
+
+.select-control,
+[data-theme="light"] .select-control {
+    background: rgba(15, 42, 92, 0.85) !important;
+    border: 1px solid var(--pro-border) !important;
+    color: #f8fafc !important;
+    border-radius: 8px !important;
+    padding: 6px 10px !important;
+    font-size: 0.82rem !important;
+}
+
+.btn,
+[data-theme="light"] .btn-secondary,
+[data-theme="light"] .btn-icon {
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    font-size: 0.82rem !important;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-secondary,
+[data-theme="light"] .btn-secondary,
+.btn-icon,
+[data-theme="light"] .btn-icon {
+    background: rgba(15, 42, 92, 0.75) !important;
+    border: 1px solid var(--pro-border) !important;
+    color: #e2e8f0 !important;
+}
+
+.btn-secondary:hover,
+[data-theme="light"] .btn-secondary:hover,
+.btn-icon:hover,
+[data-theme="light"] .btn-icon:hover {
+    background: rgba(29, 78, 216, 0.45) !important;
+    border-color: var(--pro-border-strong) !important;
+    color: #ffffff !important;
+}
+
+.btn-primary {
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%) !important;
+    border: 1px solid #60a5fa !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35) !important;
+}
+
+.btn-danger {
+    background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%) !important;
+    border: 1px solid #f87171 !important;
+    color: #ffffff !important;
+}
+
+/* Remove Bulky Arena Chrome */
+.stage {
+    padding: 18px 18px 28px !important;
+    max-width: 1480px;
+    margin: 0 auto;
+}
+
+.studio-arena {
+    grid-template-columns: 200px minmax(0, 1fr) 200px !important;
+    gap: 18px !important;
+    align-items: start;
+}
+
+/* Minimal Floating Score Wings */
+.studio-wing,
+[data-theme="light"] .studio-wing {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+.wing-label,
+.studio-host,
+.survey-list-header {
+    display: none !important;
+}
+
+.podium-3d-body,
+[data-theme="light"] .podium-3d-body {
+    background: rgba(8, 26, 62, 0.85) !important;
+    border: 1.5px solid var(--pro-border) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+    color: #f8fafc !important;
+    padding: 14px 12px !important;
+}
+
+.podium-unit.active .podium-3d-body,
+[data-theme="light"] .podium-unit.active .podium-3d-body {
+    border-color: var(--pro-gold) !important;
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45), 0 10px 28px rgba(251, 191, 36, 0.16) !important;
+}
+
+.podium-score,
+.podium-points,
+.team-score {
+    color: #ffffff !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.podium-name,
+.team-name {
+    color: #dbeafe !important;
+}
+
+/* Sleek LED Center Board (No bulky TV bezel) */
+.studio-screen.tv-cabinet,
+.tv-cabinet,
+[data-theme="light"] .tv-cabinet {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+.tv-display {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Bold Centered Question Banner */
+.question-banner,
+[data-theme="light"] .question-banner,
+.tv-display .question-banner {
+    background: rgba(5, 19, 46, 0.92) !important;
+    border: 1.5px solid var(--pro-border-strong) !important;
+    border-radius: 12px !important;
+    padding: 18px 24px !important;
+    text-align: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+}
+
+.question-badge {
+    background: rgba(56, 189, 248, 0.16) !important;
+    border: 1px solid rgba(125, 211, 252, 0.4) !important;
+    color: #bae6fd !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+}
+
+.question-text,
+[data-theme="light"] .question-text,
+.tv-display .question-text {
+    color: #ffffff !important;
+    font-size: clamp(1.3rem, 2.3vw, 2.05rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    line-height: 1.25 !important;
+    margin: 0 !important;
+}
+
+/* Clean Broadcast Blue Answer Bars */
+.answer-board,
+.tv-display .answer-board {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+.answer-slot,
+[data-theme="light"] .answer-slot,
+.tv-display .answer-slot {
+    display: grid !important;
+    grid-template-columns: 64px 1fr 96px !important;
+    min-height: clamp(56px, 7.2vh, 76px) !important;
+    background: var(--pro-bar-blue) !important;
+    border: 1.5px solid rgba(186, 230, 253, 0.65) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.answer-slot:hover {
+    background: var(--pro-bar-blue-hover) !important;
+    border-color: #ffffff !important;
+}
+
+.answer-slot.revealed,
+[data-theme="light"] .answer-slot.revealed {
+    background: var(--pro-bar-revealed) !important;
+    border: 1.5px solid var(--pro-gold) !important;
+    box-shadow: 0 6px 18px rgba(14, 165, 114, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+
+.slot-num,
+[data-theme="light"] .slot-num {
+    background: rgba(0, 0, 0, 0.22) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.22) !important;
+    color: #e0f2fe !important;
+    font-size: 1.25rem !important;
+    font-weight: 800 !important;
+}
+
+.answer-slot.revealed .slot-num,
+[data-theme="light"] .answer-slot.revealed .slot-num {
+    color: var(--pro-gold) !important;
+}
+
+.slot-answer,
+.slot-text {
+    font-size: clamp(1.05rem, 1.5vw, 1.45rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.03em;
+    color: #ffffff !important;
+    text-transform: uppercase;
+}
+
+.slot-points,
+[data-theme="light"] .slot-points {
+    background: rgba(0, 0, 0, 0.28) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+    font-size: clamp(1.2rem, 1.7vw, 1.65rem) !important;
+    font-weight: 800 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Compact Turn & Answer Bar */
+.turn-bar {
+    background: rgba(5, 19, 46, 0.65) !important;
+    border: 1px solid var(--pro-border) !important;
+    border-radius: 8px !important;
+    padding: 6px 12px !important;
+    color: #bae6fd !important;
+    font-size: 0.82rem !important;
+}
+
+.answer-form {
+    display: flex !important;
+    gap: 8px !important;
+    background: transparent !important;
+}
+
+.answer-input,
+[data-theme="light"] .answer-input {
+    background: rgba(255, 255, 255, 0.96) !important;
+    color: #0f172a !important;
+    border: 1.5px solid #93c5fd !important;
+    border-radius: 8px !important;
+    padding: 11px 14px !important;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+}
+
+.studio-controls-bar,
+.center-meta-row,
+[data-theme="light"] .panel {
+    background: var(--pro-surface) !important;
+    border: 1px solid var(--pro-border) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    color: #e2e8f0 !important;
+    padding: 10px 14px !important;
+}
+
+.studio-controls-bar {
+    justify-content: center !important;
+    gap: 8px !important;
+    flex-wrap: wrap;
+}
+
+.center-meta-row {
+    gap: 14px !important;
+}
+
+.stat-label {
+    color: var(--pro-muted) !important;
+    font-size: 0.72rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.guess-history {
+    color: #e2e8f0 !important;
+    font-size: 0.8rem !important;
+}
+
+.feedback-msg {
+    color: #fde68a !important;
+    font-size: 0.85rem !important;
+    min-height: 18px;
+}
+
+/* Clean Start Overlay */
+.start-overlay {
+    background: var(--pro-bg) !important;
+}
+
+.start-spotlight {
+    display: none !important;
+}
+
+.start-card {
+    background: rgba(6, 20, 48, 0.88) !important;
+    border: 1.5px solid var(--pro-border-strong) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45) !important;
+    color: #f8fafc !important;
+    max-width: 520px !important;
+    padding: 36px 32px !important;
+}
+
+.start-title {
+    color: #ffffff !important;
+    font-size: 2rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.01em;
+}
+
+.start-desc {
+    color: #cbd5e1 !important;
+    font-size: 0.95rem !important;
+    line-height: 1.6;
+}
+
+.btn-start {
+    background: linear-gradient(180deg, #1d74f5 0%, #0b4db8 100%) !important;
+    border: 1.5px solid #93c5fd !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    padding: 14px 32px !important;
+    box-shadow: 0 8px 24px rgba(29, 116, 245, 0.4) !important;
+}
+
+.start-shortcuts {
+    color: #93c5fd !important;
+}
+
+/* Clean Modals */
+.modal-card {
+    background: #0b1e42 !important;
+    border: 1px solid var(--pro-border-strong) !important;
+    color: #f8fafc !important;
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--pro-border) !important;
+}
+
+.modal-card .input-field {
+    background: rgba(255, 255, 255, 0.95) !important;
+    color: #0f172a !important;
+}
+
+/* Stage Clean (Projector / LED Full Focus) */
+body.stage-clean .topbar,
+body.stage-clean .studio-controls-bar,
+body.stage-clean .center-meta-row,
+body.stage-clean .turn-bar,
+body.stage-clean .answer-form,
+body.stage-clean .feedback-msg {
+    display: none !important;
+}
+
+body.stage-clean .stage {
+    padding: 28px 28px !important;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+}
+
+body.stage-clean .studio-arena {
+    width: 100%;
+    align-items: center;
+}
+
+body.stage-clean .answer-slot {
+    min-height: clamp(62px, 9vh, 88px) !important;
+}
+
+#btn-exit-stage {
+    display: none;
+    position: fixed;
+    top: 12px;
+    right: 14px;
+    z-index: 9999;
+    background: rgba(4, 14, 34, 0.72) !important;
+    border: 1px solid var(--pro-border) !important;
+    color: #cbd5e1 !important;
+}
+
+body.stage-clean #btn-exit-stage {
+    display: inline-flex;
+}
+
+/* Responsive Tablet & Mobile */
+@media (max-width: 1024px) {
+    .studio-arena {
+        grid-template-columns: 1fr !important;
+    }
+    .studio-wing {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .answer-slot {
+        grid-template-columns: 48px 1fr 72px !important;
+    }
+}
