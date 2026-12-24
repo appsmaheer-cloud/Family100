@@ -52,13 +52,13 @@
     rimLightR.position.set(5.5, 4.2, 2.5);
     scene.add(rimLightR);
 
-    // Materials (updated dynamically on Light / Dark theme change)
-    var floorMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.15 });
-    var deckMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3, metalness: 0.1 });
-    var rimMat = new THREE.MeshStandardMaterial({ color: 0x1d56c6, roughness: 0.25, metalness: 0.4, emissive: 0x0b2559, emissiveIntensity: 0.25 });
-    var podiumBodyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.1 });
-    var screenFrameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.5 });
-    var backdropMat = new THREE.MeshStandardMaterial({ color: 0xeef2f7, roughness: 0.9, metalness: 0.05 });
+    // Materials — Cohesive Studio Slate & Royal Blue Palette (harmonizes with HTML UI)
+    var floorMat = new THREE.MeshStandardMaterial({ color: 0xe6ecf4, roughness: 0.55, metalness: 0.08 });
+    var deckMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4, metalness: 0.06 });
+    var rimMat = new THREE.MeshStandardMaterial({ color: 0x1e40af, roughness: 0.35, metalness: 0.3, emissive: 0x1e3a8a, emissiveIntensity: 0.12 });
+    var podiumBodyMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4, metalness: 0.06 });
+    var screenFrameMat = new THREE.MeshStandardMaterial({ color: 0x0f2342, roughness: 0.45, metalness: 0.35 });
+    var backdropMat = new THREE.MeshStandardMaterial({ color: 0xedf2f8, roughness: 0.92, metalness: 0.02 });
 
     // Studio Room Floor & Curved Cyclorama Backdrop
     var floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), floorMat);
@@ -197,44 +197,44 @@
         return pg;
     }
 
-    createPodium(-4.85, 0.32, 0xdc2626);
-    createPodium(4.85, -0.32, 0x1d56c6);
+    createPodium(-4.85, 0.32, 0x1e40af);
+    createPodium(4.85, -0.32, 0x0f766e);
 
     var characters = [];
 
-    // Left Team (2 stylized 3D contestants behind left podium)
-    var cL1 = createCharacter(0xdc2626, 0xf3c6a5, 0xffffff, 0.96);
+    // Left Team (Coordinated Navy/Slate wardrobe)
+    var cL1 = createCharacter(0x1e3a8a, 0xf2c9ac, 0xffffff, 0.96);
     cL1.position.set(-5.15, 0, 1.05);
     cL1.rotation.y = 0.32;
     scene.add(cL1);
     characters.push(cL1);
 
-    var cL2 = createCharacter(0xb91c1c, 0xe5b28e, 0xfef3c7, 0.92);
+    var cL2 = createCharacter(0x1d4ed8, 0xe5b28e, 0xe0f2fe, 0.92);
     cL2.position.set(-4.25, 0, 1.32);
     cL2.rotation.y = 0.32;
     scene.add(cL2);
     characters.push(cL2);
 
-    // Right Team (2 stylized 3D contestants behind right podium)
-    var cR1 = createCharacter(0x1d56c6, 0xf3c6a5, 0xffffff, 0.96);
+    // Right Team (Coordinated Deep Teal/Slate wardrobe)
+    var cR1 = createCharacter(0x0f766e, 0xf2c9ac, 0xffffff, 0.96);
     cR1.position.set(5.15, 0, 1.05);
     cR1.rotation.y = -0.32;
     scene.add(cR1);
     characters.push(cR1);
 
-    var cR2 = createCharacter(0x0f766e, 0xdba682, 0xe0f2fe, 0.92);
+    var cR2 = createCharacter(0x115e59, 0xdba682, 0xccfbf1, 0.92);
     cR2.position.set(4.25, 0, 1.32);
     cR2.rotation.y = -0.32;
     scene.add(cR2);
     characters.push(cR2);
 
-    // Center Host Desk + Stylized 3D Host (positioned cleanly in front-center)
+    // Center Host Desk + Stylized 3D Host (Charcoal Suit + Crisp White Collar)
     var hostDesk = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.96, 24), podiumBodyMat);
     hostDesk.position.set(0, 0.48, 3.35);
     hostDesk.castShadow = true;
     scene.add(hostDesk);
 
-    var host = createCharacter(0x0f172a, 0xf1c29f, 0xeab308, 0.98);
+    var host = createCharacter(0x1e293b, 0xf1c29f, 0xffffff, 0.98);
     host.position.set(0, 0, 2.65);
     scene.add(host);
     characters.push(host);

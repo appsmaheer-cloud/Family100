@@ -8,40 +8,40 @@
 :root,
 [data-theme="light"] {
     --st-bg: transparent;
-    --st-topbar: rgba(255, 255, 255, 0.92);
-    --st-surface: rgba(255, 255, 255, 0.92);
-    --st-surface-alt: rgba(248, 250, 252, 0.94);
-    --st-border: #dbe2eb;
-    --st-lip: #cbd5e1;
-    --st-text: #0f172a;
-    --st-muted: #475569;
-    --st-tile: #1d56c6;
-    --st-tile-hover: #1746a6;
-    --st-tile-lip: #12398a;
+    --st-topbar: rgba(255, 255, 255, 0.94);
+    --st-surface: rgba(255, 255, 255, 0.95);
+    --st-surface-alt: rgba(241, 245, 249, 0.95);
+    --st-border: #d8e2ee;
+    --st-lip: #c5d2e3;
+    --st-text: #0f2342;
+    --st-muted: #526784;
+    --st-tile: #1e4ea8;
+    --st-tile-hover: #1a4391;
+    --st-tile-lip: #12316b;
     --st-revealed: #0f766e;
     --st-revealed-lip: #0a524c;
-    --st-active: #1d56c6;
-    --st-danger: #c81e1e;
-    --st-danger-lip: #9b1c1c;
+    --st-active: #1e4ea8;
+    --st-danger: #be1e2d;
+    --st-danger-lip: #8e1521;
 }
 
 [data-theme="dark"] {
     --st-bg: transparent;
-    --st-topbar: rgba(11, 22, 42, 0.9);
-    --st-surface: rgba(15, 30, 56, 0.88);
-    --st-surface-alt: rgba(22, 34, 53, 0.9);
-    --st-border: #334155;
-    --st-lip: #091324;
+    --st-topbar: rgba(10, 22, 40, 0.92);
+    --st-surface: rgba(15, 34, 62, 0.9);
+    --st-surface-alt: rgba(21, 45, 80, 0.92);
+    --st-border: #28466e;
+    --st-lip: #081324;
     --st-text: #f8fafc;
-    --st-muted: #94a3b8;
-    --st-tile: #1d56c6;
+    --st-muted: #93b0d4;
+    --st-tile: #1e4ea8;
     --st-tile-hover: #2563eb;
-    --st-tile-lip: #12398a;
+    --st-tile-lip: #12316b;
     --st-revealed: #0f766e;
     --st-revealed-lip: #0a524c;
     --st-active: #eab308;
-    --st-danger: #c81e1e;
-    --st-danger-lip: #9b1c1c;
+    --st-danger: #be1e2d;
+    --st-danger-lip: #8e1521;
 }
 
 #studio-3d-canvas {
@@ -248,11 +248,18 @@ body,
     margin: 2px 0 6px !important;
 }
 
-.podium-pedestal {
+.podium-pedestal,
+.podium-red .podium-pedestal,
+.podium-blue .podium-pedestal,
+.podium-gold .podium-pedestal,
+.podium-green .podium-pedestal,
+.podium-emerald .podium-pedestal {
     width: 100% !important;
     padding: 6px 10px !important;
     border-radius: 6px !important;
     gap: 6px !important;
+    background: var(--st-tile) !important;
+    border: none !important;
 }
 
 .podium-pedestal input,
