@@ -160,46 +160,51 @@ body,
     color: #ffffff !important;
 }
 
-/* Main Stage Grid — Generous 215px wings so team names never clip */
+/* Main Stage Grid — Upper LED Screen + Lower-Wing Podium Scoreboards */
 .stage {
-    padding: 20px 20px 32px !important;
-    max-width: 1440px;
+    padding: 12px 20px 18px !important;
+    max-width: 1460px;
     margin: 0 auto;
-    display: block !important;
-    height: auto !important;
+    min-height: calc(100vh - 58px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
 }
 
 .studio-arena {
     display: grid !important;
-    grid-template-columns: 215px minmax(0, 1fr) 215px !important;
+    grid-template-columns: 230px minmax(0, 1fr) 230px !important;
     gap: 18px !important;
-    align-items: start !important;
-    height: auto !important;
+    align-items: stretch !important;
+    min-height: calc(100vh - 96px) !important;
 }
 
 .studio-center {
     display: flex !important;
     flex-direction: column !important;
-    gap: 14px !important;
-    height: auto !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
     min-height: 0 !important;
 }
 
-/* Clean Flat Team Score Cards */
+/* Score Cards Anchored Directly Over Left & Right 3D Podiums (Bottom of Wings) */
 .studio-wing,
 [data-theme="light"] .studio-wing,
 [data-theme="dark"] .studio-wing {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
-    padding: 0 !important;
+    padding: 0 0 18px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
     min-height: 0 !important;
 }
 
 .wing-podiums {
     display: flex !important;
     flex-direction: column !important;
-    gap: 12px !important;
+    gap: 8px !important;
 }
 
 .podium-unit { margin: 0 !important; }
@@ -211,8 +216,8 @@ body,
     border: 1px solid var(--st-border) !important;
     border-bottom: 3px solid var(--st-lip) !important;
     border-radius: 10px !important;
-    box-shadow: none !important;
-    padding: 14px 12px !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14) !important;
+    padding: 10px 12px !important;
     color: var(--st-text) !important;
 }
 
@@ -221,14 +226,14 @@ body,
 [data-theme="dark"] .podium-unit.active .podium-3d-body {
     border: 2px solid var(--st-active) !important;
     border-bottom-width: 4px !important;
-    box-shadow: none !important;
+    box-shadow: 0 8px 22px rgba(29, 86, 198, 0.22) !important;
 }
 
 .podium-rank {
     background: var(--st-surface-alt) !important;
     border: 1px solid var(--st-border) !important;
     color: var(--st-muted) !important;
-    font-size: 0.72rem !important;
+    font-size: 0.7rem !important;
     font-weight: 700 !important;
 }
 
@@ -236,11 +241,11 @@ body,
 [data-theme="light"] .podium-score,
 [data-theme="dark"] .podium-score {
     color: var(--st-text) !important;
-    font-size: 2rem !important;
+    font-size: 1.65rem !important;
     font-weight: 800 !important;
     font-variant-numeric: tabular-nums;
     text-align: center !important;
-    margin: 6px 0 10px !important;
+    margin: 2px 0 6px !important;
 }
 
 .podium-pedestal {
@@ -260,51 +265,52 @@ body,
     text-overflow: ellipsis;
 }
 
-/* TV Display — Normal Flow */
+/* Giant Studio LED Screen Cabinet (Sits cleanly in Upper Stage, leaving 3D people visible below!) */
 .studio-screen.tv-cabinet,
 .tv-cabinet,
 [data-theme="light"] .tv-cabinet,
 [data-theme="dark"] .tv-cabinet {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
+    background: #0d1f3d !important;
+    border: 3px solid #1e3a5f !important;
+    border-bottom: 6px solid #071226 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 14px 36px rgba(7, 18, 38, 0.34) !important;
+    padding: 12px 14px !important;
     height: auto !important;
 }
 
 .tv-display {
     display: flex !important;
     flex-direction: column !important;
-    gap: 12px !important;
+    gap: 8px !important;
     padding: 0 !important;
     height: auto !important;
     min-height: 0 !important;
 }
 
-/* Question Headline Card */
+/* Question Headline inside Giant Studio LED Screen */
 .question-banner,
 [data-theme="light"] .question-banner,
 [data-theme="dark"] .question-banner,
 .tv-display .question-banner {
-    background: var(--st-surface) !important;
-    border: 1px solid var(--st-border) !important;
-    border-bottom: 3px solid var(--st-lip) !important;
-    border-radius: 10px !important;
-    padding: 20px 24px !important;
+    background: rgba(8, 22, 46, 0.92) !important;
+    border: 1px solid #2b4e82 !important;
+    border-radius: 8px !important;
+    padding: 10px 18px !important;
     margin: 0 !important;
     text-align: center !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
-    gap: 6px !important;
+    gap: 3px !important;
     box-shadow: none !important;
 }
 
 .question-badge {
     background: transparent !important;
     border: none !important;
-    color: var(--st-muted) !important;
-    font-size: 0.78rem !important;
+    color: #93c5fd !important;
+    font-size: 0.72rem !important;
     font-weight: 600 !important;
     padding: 0 !important;
     margin: 0 !important;
@@ -314,24 +320,24 @@ body,
 [data-theme="light"] .question-text,
 [data-theme="dark"] .question-text,
 .tv-display .question-text {
-    color: var(--st-text) !important;
-    font-size: clamp(1.2rem, 2vw, 1.72rem) !important;
+    color: #ffffff !important;
+    font-size: clamp(1.05rem, 1.65vw, 1.45rem) !important;
     font-weight: 700 !important;
-    line-height: 1.3 !important;
+    line-height: 1.25 !important;
     margin: 0 !important;
-    max-width: 58ch;
+    max-width: 62ch;
 }
 
-/* 3D Perspective Answer Board (2x4 tactile flip tiles) */
+/* 3D Perspective Answer Board (Compact 2x4 inside LED Screen) */
 .answer-board,
 .tv-display .answer-board {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 10px 12px !important;
+    gap: 7px 10px !important;
     perspective: 1200px;
     height: auto !important;
     min-height: 0 !important;
-    padding: 2px 0 4px !important;
+    padding: 0 !important;
 }
 
 @keyframes stageTileFlip {
@@ -344,13 +350,13 @@ body,
 [data-theme="dark"] .answer-slot,
 .tv-display .answer-slot {
     display: grid !important;
-    grid-template-columns: 48px 1fr 76px !important;
-    min-height: 58px !important;
+    grid-template-columns: 42px 1fr 68px !important;
+    min-height: 44px !important;
     height: auto !important;
     background: var(--st-tile) !important;
-    border: 1px solid var(--st-tile) !important;
-    border-bottom: 4px solid var(--st-tile-lip) !important;
-    border-radius: 8px !important;
+    border: 1px solid #3f7fd6 !important;
+    border-bottom: 3px solid var(--st-tile-lip) !important;
+    border-radius: 6px !important;
     box-shadow: none !important;
     transform-style: preserve-3d;
     transition: transform 0.14s ease, background 0.15s ease;

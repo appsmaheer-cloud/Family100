@@ -29,9 +29,9 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 3.1, 10.6);
-    camera.lookAt(0, 1.5, 0);
+    var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 2.8, 12.6);
+    camera.lookAt(0, 2.15, 0);
 
     // Lighting
     var hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.95);
@@ -88,20 +88,20 @@
     truss.position.set(0, 4.4, -1.5);
     scene.add(truss);
 
-    // Center Giant LED Screen Frame (visual depth behind HTML board)
-    var ledFrame = new THREE.Mesh(new THREE.BoxGeometry(7.8, 4.4, 0.22), screenFrameMat);
-    ledFrame.position.set(0, 2.75, -2.9);
+    // Center Giant LED Screen Frame (elevated cleanly above the 3D people)
+    var ledFrame = new THREE.Mesh(new THREE.BoxGeometry(9.6, 4.1, 0.24), screenFrameMat);
+    ledFrame.position.set(0, 4.05, -2.6);
     ledFrame.castShadow = true;
     scene.add(ledFrame);
 
     var ledGlowMat = new THREE.MeshStandardMaterial({
-        color: 0x1d56c6,
-        emissive: 0x1d4ed8,
+        color: 0x0f2442,
+        emissive: 0x13356b,
         emissiveIntensity: 0.35,
         roughness: 0.4
     });
-    var ledInner = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 4.0), ledGlowMat);
-    ledInner.position.set(0, 2.75, -2.78);
+    var ledInner = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 3.75), ledGlowMat);
+    ledInner.position.set(0, 4.05, -2.47);
     scene.add(ledInner);
 
     // Stylized 3D Character Builder (Clean Matte/Clay Modern Proportions)
@@ -197,45 +197,45 @@
         return pg;
     }
 
-    createPodium(-4.35, 0.36, 0xdc2626);
-    createPodium(4.35, -0.36, 0x1d56c6);
+    createPodium(-4.85, 0.32, 0xdc2626);
+    createPodium(4.85, -0.32, 0x1d56c6);
 
     var characters = [];
 
     // Left Team (2 stylized 3D contestants behind left podium)
-    var cL1 = createCharacter(0xdc2626, 0xf3c6a5, 0xffffff, 1.0);
-    cL1.position.set(-4.65, 0, 1.05);
-    cL1.rotation.y = 0.36;
+    var cL1 = createCharacter(0xdc2626, 0xf3c6a5, 0xffffff, 0.96);
+    cL1.position.set(-5.15, 0, 1.05);
+    cL1.rotation.y = 0.32;
     scene.add(cL1);
     characters.push(cL1);
 
-    var cL2 = createCharacter(0xb91c1c, 0xe5b28e, 0xfef3c7, 0.96);
-    cL2.position.set(-3.75, 0, 1.35);
-    cL2.rotation.y = 0.36;
+    var cL2 = createCharacter(0xb91c1c, 0xe5b28e, 0xfef3c7, 0.92);
+    cL2.position.set(-4.25, 0, 1.32);
+    cL2.rotation.y = 0.32;
     scene.add(cL2);
     characters.push(cL2);
 
     // Right Team (2 stylized 3D contestants behind right podium)
-    var cR1 = createCharacter(0x1d56c6, 0xf3c6a5, 0xffffff, 1.0);
-    cR1.position.set(4.65, 0, 1.05);
-    cR1.rotation.y = -0.36;
+    var cR1 = createCharacter(0x1d56c6, 0xf3c6a5, 0xffffff, 0.96);
+    cR1.position.set(5.15, 0, 1.05);
+    cR1.rotation.y = -0.32;
     scene.add(cR1);
     characters.push(cR1);
 
-    var cR2 = createCharacter(0x0f766e, 0xdba682, 0xe0f2fe, 0.96);
-    cR2.position.set(3.75, 0, 1.35);
-    cR2.rotation.y = -0.36;
+    var cR2 = createCharacter(0x0f766e, 0xdba682, 0xe0f2fe, 0.92);
+    cR2.position.set(4.25, 0, 1.32);
+    cR2.rotation.y = -0.32;
     scene.add(cR2);
     characters.push(cR2);
 
-    // Center Host Desk + Stylized 3D Host (positioned cleanly lower-center)
-    var hostDesk = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 1.02, 24), podiumBodyMat);
-    hostDesk.position.set(0, 0.51, 3.15);
+    // Center Host Desk + Stylized 3D Host (positioned cleanly in front-center)
+    var hostDesk = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.96, 24), podiumBodyMat);
+    hostDesk.position.set(0, 0.48, 3.35);
     hostDesk.castShadow = true;
     scene.add(hostDesk);
 
-    var host = createCharacter(0x0f172a, 0xf1c29f, 0xeab308, 1.02);
-    host.position.set(0, 0, 2.45);
+    var host = createCharacter(0x0f172a, 0xf1c29f, 0xeab308, 0.98);
+    host.position.set(0, 0, 2.65);
     scene.add(host);
     characters.push(host);
 
@@ -332,8 +332,8 @@
         }
 
         if (!prefersReduced) {
-            camera.position.x += (targetCamX + Math.sin(t * 0.35) * 0.25 - camera.position.x) * 0.04;
-            camera.lookAt(0, 1.55, 0);
+            camera.position.x += (targetCamX + Math.sin(t * 0.35) * 0.22 - camera.position.x) * 0.04;
+            camera.lookAt(0, 2.15, 0);
 
             for (var i = 0; i < characters.length; i++) {
                 var c = characters[i];
