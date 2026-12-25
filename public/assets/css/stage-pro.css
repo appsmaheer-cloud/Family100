@@ -160,7 +160,7 @@ body,
     color: #ffffff !important;
 }
 
-/* Main Stage Grid — Upper LED Screen + Lower-Wing Podium Scoreboards */
+/* Main Stage Grid — Center Giant LED Only so Left/Right 3D Podiums & People Stay 100% Visible! */
 .stage {
     padding: 12px 20px 18px !important;
     max-width: 1460px;
@@ -168,42 +168,45 @@ body,
     min-height: calc(100vh - 58px) !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
+    justify-content: flex-start !important;
 }
 
 .studio-arena {
     display: grid !important;
-    grid-template-columns: 230px minmax(0, 1fr) 230px !important;
-    gap: 18px !important;
-    align-items: stretch !important;
-    min-height: calc(100vh - 96px) !important;
+    grid-template-columns: minmax(0, 820px) !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    align-items: start !important;
+    min-height: 0 !important;
 }
 
 .studio-center {
     display: flex !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
     gap: 10px !important;
     min-height: 0 !important;
 }
 
-/* Score Cards Anchored Directly Over Left & Right 3D Podiums (Bottom of Wings) */
+/* Compact Horizontal Team Selector Strip at Bottom (does NOT block 3D Podiums!) */
 .studio-wing,
 [data-theme="light"] .studio-wing,
 [data-theme="dark"] .studio-wing {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
-    padding: 0 0 18px !important;
+    padding: 0 !important;
     display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-end !important;
+    flex-direction: row !important;
+    justify-content: center !important;
     min-height: 0 !important;
+    order: 5 !important;
 }
 
 .wing-podiums {
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
     gap: 8px !important;
 }
 
@@ -214,38 +217,36 @@ body,
 [data-theme="dark"] .podium-3d-body {
     background: var(--st-surface) !important;
     border: 1px solid var(--st-border) !important;
-    border-bottom: 3px solid var(--st-lip) !important;
-    border-radius: 10px !important;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14) !important;
-    padding: 10px 12px !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    padding: 6px 10px !important;
     color: var(--st-text) !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
 }
 
 .podium-unit.active .podium-3d-body,
 [data-theme="light"] .podium-unit.active .podium-3d-body,
 [data-theme="dark"] .podium-unit.active .podium-3d-body {
     border: 2px solid var(--st-active) !important;
-    border-bottom-width: 4px !important;
-    box-shadow: 0 8px 22px rgba(29, 86, 198, 0.22) !important;
+    box-shadow: none !important;
 }
 
 .podium-rank {
-    background: var(--st-surface-alt) !important;
-    border: 1px solid var(--st-border) !important;
-    color: var(--st-muted) !important;
-    font-size: 0.7rem !important;
-    font-weight: 700 !important;
+    display: none !important;
 }
 
 .podium-score,
 [data-theme="light"] .podium-score,
 [data-theme="dark"] .podium-score {
     color: var(--st-text) !important;
-    font-size: 1.65rem !important;
+    font-size: 0.95rem !important;
     font-weight: 800 !important;
     font-variant-numeric: tabular-nums;
-    text-align: center !important;
-    margin: 2px 0 6px !important;
+    margin: 0 !important;
+    order: 2 !important;
 }
 
 .podium-pedestal,
@@ -254,22 +255,22 @@ body,
 .podium-gold .podium-pedestal,
 .podium-green .podium-pedestal,
 .podium-emerald .podium-pedestal {
-    width: 100% !important;
-    padding: 6px 10px !important;
+    width: auto !important;
+    padding: 3px 8px !important;
     border-radius: 6px !important;
-    gap: 6px !important;
+    gap: 4px !important;
     background: var(--st-tile) !important;
     border: none !important;
+    order: 1 !important;
 }
 
 .podium-pedestal input,
 .team-name-input {
-    width: 100% !important;
+    width: 92px !important;
     min-width: 0 !important;
-    font-size: 0.86rem !important;
+    font-size: 0.8rem !important;
     font-weight: 700 !important;
     color: #ffffff !important;
-    text-overflow: ellipsis;
 }
 
 /* Giant Studio LED Screen Cabinet (Sits cleanly in Upper Stage, leaving 3D people visible below!) */
@@ -508,18 +509,21 @@ body,
 .stat-label { color: var(--st-muted) !important; font-size: 0.74rem !important; }
 .guess-history { color: var(--st-muted) !important; font-size: 0.82rem !important; }
 
-/* Start Overlay */
-.start-overlay { background: var(--st-bg) !important; }
+/* Start Overlay — Clean & Opaque High-Contrast Card */
+.start-overlay { background: rgba(241, 245, 249, 0.96) !important; backdrop-filter: blur(8px); }
+[data-theme="dark"] .start-overlay { background: rgba(10, 22, 40, 0.96) !important; }
 .start-card {
     background: var(--st-surface) !important;
     border: 1px solid var(--st-border) !important;
     border-bottom: 4px solid var(--st-lip) !important;
     border-radius: 12px !important;
-    box-shadow: none !important;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14) !important;
     max-width: 460px !important;
     padding: 32px 28px !important;
 }
-.start-title { color: var(--st-text) !important; font-size: 1.7rem !important; font-weight: 700 !important; }
+.start-title,
+[data-theme="light"] .start-title,
+[data-theme="dark"] .start-title { color: var(--st-text) !important; font-size: 1.7rem !important; font-weight: 700 !important; }
 .start-desc { color: var(--st-muted) !important; font-size: 0.92rem !important; }
 .btn-start {
     background: var(--st-tile) !important;
@@ -553,7 +557,8 @@ body.stage-clean .studio-controls-bar,
 body.stage-clean .center-meta-row,
 body.stage-clean .turn-bar,
 body.stage-clean .answer-form,
-body.stage-clean .feedback-msg {
+body.stage-clean .feedback-msg,
+body.stage-clean .studio-wing {
     display: none !important;
 }
 
