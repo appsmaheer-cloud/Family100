@@ -187,6 +187,7 @@
             <button type="button" class="btn" id="btn-mode-lurus">Versi Lurus</button>
             <button type="button" class="btn" id="btn-mode-menjebak">Versi Menjebak</button>
             <button type="button" class="btn" id="btn-next">Soal Berikutnya</button>
+            <button type="button" class="btn btn-primary" id="btn-panggung">📺 Panggung</button>
             <button type="button" class="btn" id="btn-theme">Mode Gelap</button>
             <a href="pilih-game.html" class="btn">🎮 Pilih Game</a>
         </div>
@@ -215,7 +216,7 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-    <script src="assets/js/studio-3d.js?v=9"></script>
+    <script src="assets/js/studio-3d.js?v=10"></script>
     <script src="assets/js/shared-scoreboard.js?v=1"></script>
     <script>
         (function () {
@@ -347,6 +348,27 @@
                 const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
                 document.documentElement.setAttribute('data-theme', next);
                 themeBtn.textContent = next === 'dark' ? 'Mode Terang' : 'Mode Gelap';
+            });
+
+            document.getElementById('btn-panggung').addEventListener('click', () => {
+                document.body.classList.add('stage-clean');
+                document.querySelector('.topbar').style.display = 'none';
+                document.querySelector('.stage').style.display = 'none';
+                let exit = document.getElementById('wp-exit-stage');
+                if (!exit) {
+                    exit = document.createElement('button');
+                    exit.id = 'wp-exit-stage';
+                    exit.className = 'btn';
+                    exit.textContent = '✕ Keluar Mode Panggung';
+                    exit.style.cssText = 'position:fixed;top:12px;right:14px;z-index:99;';
+                    exit.onclick = () => {
+                        document.body.classList.remove('stage-clean');
+                        document.querySelector('.topbar').style.display = '';
+                        document.querySelector('.stage').style.display = '';
+                        exit.remove();
+                    };
+                    document.body.appendChild(exit);
+                }
             });
 
             renderTeams();

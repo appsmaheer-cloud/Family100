@@ -146,7 +146,64 @@
         ledCtx.lineWidth = 8;
         ledCtx.strokeRect(4, 4, w - 8, h - 8);
 
-        // Header Question Box
+        // Detect Susun Kata Mode if #wp-clue exists instead of #answer-board
+        var wpClueEl = document.getElementById('wp-clue');
+        if (wpClueEl && !document.getElementById('answer-board')) {
+            var wpMode = (document.getElementById('wp-mode') || {}).textContent || 'SUSUN KATA';
+            var wpPts = (document.getElementById('wp-points') || {}).textContent || '100 Poin';
+            var wpInput = (document.getElementById('wp-input') || {}).value || '';
+
+            ledCtx.fillStyle = '#0d2244';
+            ledCtx.fillRect(28, 26, w - 56, 176);
+            ledCtx.strokeStyle = '#24477a';
+            ledCtx.lineWidth = 2;
+            ledCtx.strokeRect(28, 26, w - 56, 176);
+
+            ledCtx.fillStyle = '#93c5fd';
+            ledCtx.font = 'bold 20px Segoe UI, sans-serif';
+            ledCtx.textAlign = 'center';
+            ledCtx.fillText(wpMode + '  •  ' + wpPts, w / 2, 60);
+
+            ledCtx.fillStyle = '#ffffff';
+            ledCtx.font = 'bold 34px Segoe UI, sans-serif';
+            wrapCanvasText(ledCtx, wpClueEl.textContent, w / 2, 130, w - 120, 42, 2);
+
+            // Draw Letter Tiles or Typed Answer in Center of 3D LED
+            var tileBtns = document.querySelectorAll('#wp-tiles .tile');
+            var tW = 74, tGap = 14;
+            var totalW = tileBtns.length * tW + Math.max(0, tileBtns.length - 1) * tGap;
+            var startX = (w - totalW) / 2;
+            for (var ti = 0; ti < tileBtns.length; ti++) {
+                var tx = startX + ti * (tW + tGap);
+                var used = tileBtns[ti].disabled;
+                ledCtx.fillStyle = used ? '#1e293b' : '#1554b5';
+                ledCtx.fillRect(tx, 250, tW, 86);
+                ledCtx.strokeStyle = used ? '#475569' : '#60a5fa';
+                ledCtx.lineWidth = 3;
+                ledCtx.strokeRect(tx, 250, tW, 86);
+                ledCtx.fillStyle = used ? '#64748b' : '#ffffff';
+                ledCtx.font = '800 38px Segoe UI, sans-serif';
+                ledCtx.fillText(tileBtns[ti].textContent, tx + tW / 2, 306);
+            }
+
+            ledCtx.fillStyle = '#0d2244';
+            ledCtx.fillRect(140, 385, w - 280, 96);
+            ledCtx.strokeStyle = '#38bdf8';
+            ledCtx.lineWidth = 3;
+            ledCtx.strokeRect(140, 385, w - 280, 96);
+            ledCtx.fillStyle = wpInput ? '#ffffff' : '#64748b';
+            ledCtx.font = '800 42px Segoe UI, sans-serif';
+            ledCtx.fillText(wpInput ? wpInput.toUpperCase() : 'MENUNGGU JAWABAN...', w / 2, 448);
+
+            var wpStat = (document.getElementById('wp-status') || {}).textContent || '';
+            ledCtx.fillStyle = '#fde68a';
+            ledCtx.font = '600 22px Segoe UI, sans-serif';
+            ledCtx.fillText(wpStat, w / 2, 545);
+            ledTex.needsUpdate = true;
+            return;
+        }
+
+        // Header Question Box (Family 100)
         var qNum = (document.getElementById('question-number') || {}).textContent || 'Soal';
         var qText = (document.getElementById('question-text') || {}).textContent || 'Memuat pertanyaan...';
 
@@ -292,31 +349,39 @@
 
         g.add(headGroup);
 
-        // Arms + Hands
-        var armGeo = new THREE.CylinderGeometry(0.062 * s, 0.052 * s, 0.48 * s, 12);
-        var handGeo = new THREE.SphereGeometry(0.055 * s, 12, 12);
-        var armLGroup = new THREE.Group();
-        armLGroup.position.set(-0.32 * s, 1.19 * s, 0);
-        var armL = new THREE.Mesh(armGeo, shirtMat);
-        armL.position.y = -0.22 * s;
-        var handL = new THREE.Mesh(handGeo, skinMat);
-        handL.position.y = -0.48 * s;
-        armLGroup.add(armL, handL);
+        // Articulated Arms (Upper Arm + Elbow + Forearm + Hand)
+        var upperGeo = new THREE.CylinderGeometry(0.058 * s, 0.05 * s, 0.28 * s, 12);
+        var foreGeo = new THREE.CylinderGeometry(0.048 * s, 0.042 * s, 0.26 * s, 12);
+        var handGeo = new THREE.SphereGeometry(0.052 * s, 12, 12);
 
-        var armRGroup = new THREE.Group();
-        armRGroup.position.set(0.32 * s, 1.19 * s, 0);
-        var armR = new THREE.Mesh(armGeo, shirtMat);
-        armR.position.y = -0.22 * s;
-        var handR = new THREE.Mesh(handGeo, skinMat);
-        handR.position.y = -0.48 * s;
-        armRGroup.add(armR, handR);
+        function buildArm(side) {
+            var shoulderPivot = new THREE.Group();
+            shoulderPivot.position.set(side * 0.32 * s, 1.18 * s, 0);
+            var upper = new THREE.Mesh(upperGeo, shirtMat);
+            upper.position.y = -0.14 * s;
+            shoulderPivot.add(upper);
 
-        g.add(armLGroup, armRGroup);
+            var elbowPivot = new THREE.Group();
+            elbowPivot.position.set(0, -0.27 * s, 0);
+            var fore = new THREE.Mesh(foreGeo, shirtMat);
+            fore.position.y = -0.13 * s;
+            var hand = new THREE.Mesh(handGeo, skinMat);
+            hand.position.y = -0.27 * s;
+            elbowPivot.add(fore, hand);
+            shoulderPivot.add(elbowPivot);
+            return { shoulder: shoulderPivot, elbow: elbowPivot };
+        }
+
+        var aL = buildArm(-1);
+        var aR = buildArm(1);
+        g.add(aL.shoulder, aR.shoulder);
 
         g.userData = {
             head: headGroup,
-            armL: armLGroup,
-            armR: armRGroup,
+            armL: aL.shoulder,
+            elbowL: aL.elbow,
+            armR: aR.shoulder,
+            elbowR: aR.elbow,
             baseY: 0,
             phase: Math.random() * Math.PI * 2
         };
@@ -433,6 +498,18 @@
         }
         collect('teams-left', left);
         collect('teams-right', right);
+        if (!left.length && !right.length && window.QuizScoreboard) {
+            var qb = window.QuizScoreboard.load();
+            (qb.teams || []).forEach(function (t, idx) {
+                var item = {
+                    teamIdx: idx,
+                    name: t.name || ('Tim ' + (idx + 1)),
+                    score: String(t.score || 0),
+                    active: idx === qb.activeTeam
+                };
+                if (idx % 2 === 0) left.push(item); else right.push(item);
+            });
+        }
         return { left: left, right: right };
     }
 
@@ -487,23 +564,23 @@
     scene.add(host);
     characters.push(host);
 
-    // 3D Studio Audience (Left & Right Curved Bleachers)
+    // 3D Studio Audience (3-Tier Curved Bleachers with 36 Seated Spectators!)
     var audience = [];
-    var audShirts = [0x334155, 0x475569, 0x1e3a8a, 0x0f766e, 0x3f6212];
+    var audShirts = [0x334155, 0x475569, 0x1e3a8a, 0x0f766e, 0x3f6212, 0x7c3aed, 0xb45309];
     function addAudienceSide(sideSign) {
-        for (var row = 0; row < 2; row++) {
-            var step = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.35 + row * 0.35, 0.9), podiumBodyMat);
-            step.position.set(sideSign * (6.7 + row * 0.95), (0.35 + row * 0.35) / 2 - 0.15, -1.2);
-            step.rotation.y = -sideSign * 0.52;
+        for (var row = 0; row < 3; row++) {
+            var step = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.36 + row * 0.36, 0.92), podiumBodyMat);
+            step.position.set(sideSign * (6.7 + row * 0.98), (0.36 + row * 0.36) / 2 - 0.16, -0.85);
+            step.rotation.y = -sideSign * 0.56;
             scene.add(step);
 
-            for (var s = 0; s < 4; s++) {
-                var offset = (s - 1.5) * 0.85;
-                var px = sideSign * (6.5 + row * 0.95) - Math.sin(-sideSign * 0.52) * offset;
-                var pz = -1.2 + Math.cos(-sideSign * 0.52) * offset;
-                var sp = createCharacter(audShirts[(s + row) % audShirts.length], SKINS[(s + row) % SKINS.length], 0xe2e8f0, 0.82);
-                sp.position.set(px, 0.25 + row * 0.35, pz);
-                sp.rotation.y = -sideSign * 0.52;
+            for (var s = 0; s < 6; s++) {
+                var offset = (s - 2.5) * 0.86;
+                var px = sideSign * (6.5 + row * 0.98) - Math.sin(-sideSign * 0.56) * offset;
+                var pz = -0.85 + Math.cos(-sideSign * 0.56) * offset;
+                var sp = createCharacter(audShirts[(s + row * 2) % audShirts.length], SKINS[(s + row) % SKINS.length], 0xe2e8f0, 0.78);
+                sp.position.set(px, 0.18 + row * 0.36, pz);
+                sp.rotation.y = -sideSign * 0.56;
                 scene.add(sp);
                 audience.push(sp);
             }
@@ -741,8 +818,8 @@
         });
     }
 
-    // Observe Question, Answer Board & Strikes so 3D LED Screen stays 100% live
-    ['question-text', 'question-number', 'answer-board', 'strike-indicators'].forEach(function (id) {
+    // Observe Question, Answer Board, Strikes & Susun Kata DOM so 3D LED Screen stays 100% live
+    ['question-text', 'question-number', 'answer-board', 'strike-indicators', 'wp-clue', 'wp-tiles', 'wp-status'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el && window.MutationObserver) {
             new MutationObserver(drawLedSurveyBoard).observe(el, {
@@ -750,6 +827,8 @@
             });
         }
     });
+    var wpInp = document.getElementById('wp-input');
+    if (wpInp) wpInp.addEventListener('input', drawLedSurveyBoard);
     setTimeout(drawLedSurveyBoard, 250);
     setInterval(drawLedSurveyBoard, 1200);
 
@@ -771,50 +850,66 @@
         }
 
         if (!prefersReduced) {
+            var isSlide = document.body.classList.contains('stage-clean') || !!document.fullscreenElement;
             var aspect = window.innerWidth / Math.max(1, window.innerHeight);
-            var effDist = aspect < 1 ? camDist * Math.min(2.35, 1.12 / aspect) : camDist;
+            var baseD = isSlide ? 8.1 : camDist;
+            var effDist = aspect < 1 ? baseD * Math.min(2.35, 1.12 / aspect) : baseD;
             var desiredX = Math.sin(camYaw) * effDist + targetCamX * 0.6;
             var desiredZ = Math.cos(camYaw) * effDist;
-            var desiredY = (aspect < 1 ? 2.6 : 2.0) + Math.sin(camPitch) * 6.5;
+            var desiredY = (aspect < 1 ? 2.6 : 2.05) + Math.sin(camPitch) * 6.5;
             camera.position.x += (desiredX - camera.position.x) * 0.08;
             camera.position.y += (desiredY - camera.position.y) * 0.08;
             camera.position.z += (desiredZ - camera.position.z) * 0.08;
-            camera.lookAt(0, aspect < 1 ? 1.55 : 1.9, -0.4);
+            camera.lookAt(0, aspect < 1 ? 1.55 : 2.0, -0.4);
 
             for (var i = 0; i < characters.length; i++) {
                 var c = characters[i];
                 var u = c.userData;
                 if (mood === 'celebrate') {
-                    c.position.y = Math.abs(Math.sin(t * 9 + u.phase)) * 0.24;
-                    u.armL.rotation.z = -2.4;
-                    u.armR.rotation.z = 2.4;
-                    u.head.rotation.y = Math.sin(t * 6) * 0.12;
+                    c.position.y = Math.abs(Math.sin(t * 9 + u.phase)) * 0.22;
+                    u.armL.rotation.z = -2.35;
+                    u.armR.rotation.z = 2.35;
+                    u.elbowL.rotation.x = -0.45 + Math.sin(t * 14 + u.phase) * 0.25;
+                    u.elbowR.rotation.x = -0.45 + Math.sin(t * 14 + u.phase) * 0.25;
+                    u.head.rotation.y = Math.sin(t * 6) * 0.14;
+                    u.head.rotation.x = -0.08;
                 } else if (mood === 'wrong') {
                     c.position.y = 0;
-                    u.armL.rotation.z = -0.15;
-                    u.armR.rotation.z = 0.15;
-                    u.head.rotation.y = Math.sin(t * 22) * 0.35;
+                    u.armL.rotation.z = -0.35;
+                    u.armR.rotation.z = 0.35;
+                    u.elbowL.rotation.x = -1.1;
+                    u.elbowR.rotation.x = -1.1;
+                    u.head.rotation.y = Math.sin(t * 22) * 0.38;
+                    u.head.rotation.x = 0.08;
                 } else {
                     c.position.y = Math.sin(t * 1.8 + u.phase) * 0.02;
-                    u.armL.rotation.z = -0.12 + Math.sin(t * 1.5 + u.phase) * 0.05;
-                    u.armR.rotation.z = 0.12 - Math.sin(t * 1.5 + u.phase) * 0.05;
-                    u.head.rotation.y = Math.sin(t * 0.9 + u.phase) * 0.12;
+                    var isHostChar = (i === 0);
+                    u.armL.rotation.z = -0.14 + Math.sin(t * (isHostChar ? 2.6 : 1.5) + u.phase) * (isHostChar ? 0.12 : 0.05);
+                    u.armR.rotation.z = 0.14 - Math.sin(t * (isHostChar ? 2.4 : 1.5) + u.phase) * (isHostChar ? 0.14 : 0.05);
+                    u.elbowL.rotation.x = isHostChar ? (-0.75 + Math.sin(t * 2.5) * 0.25) : -0.35;
+                    u.elbowR.rotation.x = isHostChar ? (-0.85 + Math.cos(t * 2.3) * 0.28) : -0.35;
+                    u.head.rotation.y = Math.sin(t * 0.9 + u.phase) * 0.16;
+                    u.head.rotation.x = Math.sin(t * 1.3 + u.phase) * 0.05;
                 }
             }
 
-            // Animate 3D Studio Audience
+            // Animate 3D Studio Audience (36 Seated Spectators!)
             for (var a = 0; a < audience.length; a++) {
                 var sp = audience[a];
                 var au = sp.userData;
                 if (mood === 'celebrate') {
-                    au.armL.rotation.z = -2.3;
-                    au.armR.rotation.z = 2.3;
-                    au.head.position.y = 1.56 * 0.82 + Math.abs(Math.sin(t * 10 + au.phase)) * 0.12;
+                    au.armL.rotation.z = -2.25;
+                    au.armR.rotation.z = 2.25;
+                    au.elbowL.rotation.x = -0.4 + Math.sin(t * 15 + au.phase) * 0.3;
+                    au.elbowR.rotation.x = -0.4 + Math.sin(t * 15 + au.phase) * 0.3;
+                    au.head.position.y = 1.56 * 0.78 + Math.abs(Math.sin(t * 10 + au.phase)) * 0.12;
                 } else {
                     au.armL.rotation.z = -0.12;
                     au.armR.rotation.z = 0.12;
-                    au.head.position.y = 1.56 * 0.82;
-                    au.head.rotation.y = Math.sin(t * 1.1 + au.phase) * 0.08;
+                    au.elbowL.rotation.x = -0.65;
+                    au.elbowR.rotation.x = -0.65;
+                    au.head.position.y = 1.56 * 0.78;
+                    au.head.rotation.y = Math.sin(t * 1.1 + au.phase) * 0.14;
                 }
             }
         }
