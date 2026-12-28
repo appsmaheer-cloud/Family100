@@ -88,6 +88,7 @@
 
                 <div class="panel studio-controls-bar">
                     <button type="button" id="btn-add-team" class="btn btn-primary btn-sm">+ Tambah Tim</button>
+                    <button type="button" id="btn-reset-buzz" class="btn btn-secondary btn-sm">🔔 Reset Bel</button>
                     <button type="button" id="btn-tetot" class="btn btn-danger btn-sm">✕ TETOT! (Salah)</button>
                     <button type="button" id="btn-reveal-all" class="btn btn-secondary btn-sm">Buka Semua</button>
                     <button type="button" id="btn-reset-round" class="btn btn-secondary btn-sm">Reset Ronde</button>
@@ -238,6 +239,7 @@
                         <input type="text" id="live-hp-url" class="input-field" readonly>
                         <button type="button" id="btn-copy-live-url" class="btn btn-secondary btn-sm">Salin</button>
                     </div>
+                    <p style="margin:8px 0 0; font-size:0.82rem; color:#93c5fd;">Link Bel Rebutan Peserta (HP): <strong>bel.html?room=F100</strong></p>
                 </div>
             </div>
         </div>
@@ -251,7 +253,7 @@
     <script src="assets/js/family100-data.js?v=1"></script>
     <button type="button" id="btn-exit-stage" class="btn btn-secondary btn-sm">✕ Keluar Mode Panggung</button>
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-    <script src="assets/js/studio-3d.js?v=6"></script>
+    <script src="assets/js/studio-3d.js?v=7"></script>
     <script src="assets/js/app.js?v=21"></script>
     <script>
         (function () {

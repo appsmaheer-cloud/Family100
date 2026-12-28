@@ -85,6 +85,54 @@ class GameController extends Controller
         $this->json(['ok' => true]);
     }
 
+    public function buzzStatus(): void
+    {
+        $room = $this->sanitizeRoom((string)($_GET['room'] ?? 'F100'));
+        $pdo = \App\Core\Database::getConnection();
+        $stmt = $pdo->prepare('SELECT team_index, team_name, buzzed_at FROM live_buzzers WHERE room_code = :room');
+        $stmt->execute([':room' => $room]);
+        $row = $stmt->fetch();
+        $this->json(['ok' => true, 'winner' => $row ?: null]);
+    }
+
+    public function buzzPress(): void
+    {
+        $body = $this->getJsonBody();
+        $room = $this->sanitizeRoom((string)($body['room'] ?? 'F100'));
+        $teamIndex = max(0, (int)($body['team_index'] ?? 0));
+        $teamName = trim((string)($body['team_name'] ?? 'Tim ' . ($teamIndex + 1)));
+        if ($teamName === '') $teamName = 'Tim ' . ($teamIndex + 1);
+        $teamName = mb_substr($teamName, 0, 40, 'UTF-8');
+
+        $pdo = \App\Core\Database::getConnection();
+        $stmt = $pdo->prepare('
+            INSERT OR IGNORE INTO live_buzzers (room_code, team_index, team_name, buzzed_at)
+            VALUES (:room, :idx, :name, :ts)
+        ');
+        $stmt->execute([
+            ':room' => $room,
+            ':idx' => $teamIndex,
+            ':name' => $teamName,
+            ':ts' => microtime(true),
+        ]);
+
+        $cur = $pdo->prepare('SELECT team_index, team_name, buzzed_at FROM live_buzzers WHERE room_code = :room');
+        $cur->execute([':room' => $room]);
+        $winner = $cur->fetch();
+        $won = $winner && ((int)$winner['team_index'] === $teamIndex) && ($winner['team_name'] === $teamName);
+        $this->json(['ok' => true, 'won' => $won, 'winner' => $winner ?: null]);
+    }
+
+    public function buzzReset(): void
+    {
+        $body = $this->getJsonBody();
+        $room = $this->sanitizeRoom((string)($body['room'] ?? 'F100'));
+        $pdo = \App\Core\Database::getConnection();
+        $stmt = $pdo->prepare('DELETE FROM live_buzzers WHERE room_code = :room');
+        $stmt->execute([':room' => $room]);
+        $this->json(['ok' => true]);
+    }
+
     private function sanitizeRoom(string $room): string
     {
         $clean = strtoupper((string)preg_replace('/[^a-zA-Z0-9_-]/', '', $room));

@@ -46,6 +46,14 @@ class Database
             );
         ");
         $pdo->exec("
+            CREATE TABLE IF NOT EXISTS live_buzzers (
+                room_code TEXT PRIMARY KEY,
+                team_index INTEGER NOT NULL,
+                team_name TEXT NOT NULL,
+                buzzed_at REAL NOT NULL
+            );
+        ");
+        $pdo->exec("
             CREATE TABLE IF NOT EXISTS questions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 question TEXT NOT NULL,

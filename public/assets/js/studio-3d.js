@@ -29,12 +29,12 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    var camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
     var camYaw = 0;
-    var camPitch = 0.06;
-    var camDist = 12.2;
-    camera.position.set(0, 2.35, camDist);
-    camera.lookAt(0, 1.85, 0);
+    var camPitch = 0.04;
+    var camDist = 9.1;
+    camera.position.set(0, 2.05, camDist);
+    camera.lookAt(0, 2.0, -0.6);
 
     // Lighting
     var hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.95);
@@ -92,8 +92,8 @@
     scene.add(truss);
 
     // Giant Interactive 3D Survey LED Screen (renders Question + 2x4 Answer Bars directly in 3D!)
-    var ledFrame = new THREE.Mesh(new THREE.BoxGeometry(10.2, 4.9, 0.28), screenFrameMat);
-    ledFrame.position.set(0, 3.85, -2.35);
+    var ledFrame = new THREE.Mesh(new THREE.BoxGeometry(11.4, 5.4, 0.28), screenFrameMat);
+    ledFrame.position.set(0, 3.85, -2.05);
     ledFrame.castShadow = true;
     scene.add(ledFrame);
 
@@ -106,8 +106,8 @@
     ledTex.anisotropy = renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1;
 
     var ledGlowMat = new THREE.MeshBasicMaterial({ map: ledTex });
-    var ledInner = new THREE.Mesh(new THREE.PlaneGeometry(9.8, 4.55), ledGlowMat);
-    ledInner.position.set(0, 3.85, -2.2);
+    var ledInner = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 5.05), ledGlowMat);
+    ledInner.position.set(0, 3.85, -1.9);
     scene.add(ledInner);
 
     var ledSlotBoxes = [];
@@ -219,10 +219,17 @@
         // Bottom Status Strip on 3D LED
         var strikes = document.querySelectorAll('#strike-indicators .strike-box.active, #strike-indicators .strike-box.hit').length;
         var revCount = document.querySelectorAll('#answer-board .answer-slot.revealed').length;
-        ledCtx.fillStyle = '#93c5fd';
-        ledCtx.font = '600 18px Segoe UI, sans-serif';
-        ledCtx.textAlign = 'center';
-        ledCtx.fillText('Terbuka: ' + revCount + ' / ' + slots.length + '   •   Kesalahan: ' + strikes + ' / 3   •   Klik langsung kotak di layar 3D untuk membuka', w / 2, h - 18);
+        if (buzzBanner) {
+            ledCtx.fillStyle = '#eab308';
+            ledCtx.font = 'bold 21px Segoe UI, sans-serif';
+            ledCtx.textAlign = 'center';
+            ledCtx.fillText('BEL REBUTAN: ' + buzzBanner.toUpperCase() + ' MENEKAN BEL TERCEPAT!', w / 2, h - 16);
+        } else {
+            ledCtx.fillStyle = '#93c5fd';
+            ledCtx.font = '600 18px Segoe UI, sans-serif';
+            ledCtx.textAlign = 'center';
+            ledCtx.fillText('Terbuka: ' + revCount + ' / ' + slots.length + '   •   Kesalahan: ' + strikes + ' / 3   •   Klik kotak di layar 3D atau podium untuk giliran tim', w / 2, h - 18);
+        }
 
         ledTex.needsUpdate = true;
     }
@@ -578,24 +585,26 @@
             }
         }
 
-        // 2. Check click on Left 3D Podium (switches to Left teams)
+        // 2. Check click on Left 3D Podium (supports 1..4 teams on left)
         var leftHits = raycaster.intersectObjects([podiumLeft.base, podiumLeft.scrMesh]);
         if (leftHits && leftHits.length) {
             var lUnits = document.querySelectorAll('#teams-left .podium-unit');
             if (lUnits.length) {
-                var uIdx = (lUnits.length > 1 && leftHits[0].uv && leftHits[0].uv.x > 0.5) ? 1 : 0;
+                var ux = (leftHits[0].uv && typeof leftHits[0].uv.x === 'number') ? leftHits[0].uv.x : 0;
+                var uIdx = Math.min(lUnits.length - 1, Math.max(0, Math.floor(ux * lUnits.length)));
                 lUnits[uIdx].click();
                 syncPodiumScores();
             }
             return;
         }
 
-        // 3. Check click on Right 3D Podium (switches to Right teams)
+        // 3. Check click on Right 3D Podium (supports 1..4 teams on right)
         var rightHits = raycaster.intersectObjects([podiumRight.base, podiumRight.scrMesh]);
         if (rightHits && rightHits.length) {
             var rUnits = document.querySelectorAll('#teams-right .podium-unit');
             if (rUnits.length) {
-                var rIdx = (rUnits.length > 1 && rightHits[0].uv && rightHits[0].uv.x > 0.5) ? 1 : 0;
+                var rx = (rightHits[0].uv && typeof rightHits[0].uv.x === 'number') ? rightHits[0].uv.x : 0;
+                var rIdx = Math.min(rUnits.length - 1, Math.max(0, Math.floor(rx * rUnits.length)));
                 rUnits[rIdx].click();
                 syncPodiumScores();
             }
@@ -604,8 +613,80 @@
 
     canvas.addEventListener('wheel', function (ev) {
         ev.preventDefault();
-        camDist = Math.max(8.2, Math.min(16.5, camDist + ev.deltaY * 0.008));
+        camDist = Math.max(6.8, Math.min(14.5, camDist + ev.deltaY * 0.008));
     }, { passive: false });
+
+    // Live HP Buzzer Polling & WebAudio Ding
+    var buzzBanner = '';
+    var lastBuzzTs = 0;
+
+    function playBuzzDing() {
+        try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            var ac = new AC();
+            var o = ac.createOscillator();
+            var g = ac.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(880, ac.currentTime);
+            o.frequency.exponentialRampToValueAtTime(1318.5, ac.currentTime + 0.08);
+            g.gain.setValueAtTime(0.28, ac.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.55);
+            o.connect(g);
+            g.connect(ac.destination);
+            o.start();
+            o.stop(ac.currentTime + 0.56);
+        } catch (_e) {}
+    }
+
+    function getActiveRoomCode() {
+        var inp = document.getElementById('live-room-input');
+        return (inp && inp.value.trim()) ? inp.value.trim().toUpperCase() : 'F100';
+    }
+
+    setInterval(function () {
+        var room = getActiveRoomCode();
+        fetch('./index.php?action=buzz_status&room=' + encodeURIComponent(room))
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (!d || !d.ok) return;
+                if (!d.winner) {
+                    if (buzzBanner !== '') {
+                        buzzBanner = '';
+                        drawLedSurveyBoard();
+                    }
+                    return;
+                }
+                var ts = Number(d.winner.buzzed_at || 0);
+                var tName = String(d.winner.team_name || 'Tim');
+                if (ts !== lastBuzzTs) {
+                    lastBuzzTs = ts;
+                    buzzBanner = tName;
+                    playBuzzDing();
+                    var tIdx = Number(d.winner.team_index || 0);
+                    var targetUnit = document.querySelector('.podium-unit[data-team="' + tIdx + '"]');
+                    if (targetUnit) targetUnit.click();
+                    drawLedSurveyBoard();
+                    syncPodiumScores();
+                }
+            })
+            .catch(function () {});
+    }, 550);
+
+    var resetBuzzBtn = document.getElementById('btn-reset-buzz');
+    if (resetBuzzBtn) {
+        resetBuzzBtn.addEventListener('click', function () {
+            fetch('./index.php?action=buzz_reset', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ room: getActiveRoomCode() })
+            }).then(function () {
+                buzzBanner = '';
+                lastBuzzTs = 0;
+                drawLedSurveyBoard();
+            }).catch(function () {});
+        });
+    }
 
     // Observe Question, Answer Board & Strikes so 3D LED Screen stays 100% live
     ['question-text', 'question-number', 'answer-board', 'strike-indicators'].forEach(function (id) {

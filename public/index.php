@@ -41,8 +41,11 @@ $router = new Router();
 $router->get('home', [GameController::class, 'index']);
 $router->get('questions', [GameController::class, 'listQuestions']);
 $router->get('sync_pull', [GameController::class, 'syncPull']);
+$router->get('buzz_status', [GameController::class, 'buzzStatus']);
 $router->post('check', [GameController::class, 'checkAnswer']);
 $router->post('sync_push', [GameController::class, 'syncPush']);
+$router->post('buzz_press', [GameController::class, 'buzzPress']);
+$router->post('buzz_reset', [GameController::class, 'buzzReset']);
 $router->post('store', [AdminController::class, 'storeQuestion']);
 $router->post('delete', [AdminController::class, 'deleteQuestion']);
 
