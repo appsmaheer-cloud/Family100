@@ -30,8 +30,11 @@
 
     var scene = new THREE.Scene();
     var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 2.55, 11.4);
-    camera.lookAt(0, 2.25, 0);
+    var camYaw = 0;
+    var camPitch = 0.06;
+    var camDist = 12.2;
+    camera.position.set(0, 2.35, camDist);
+    camera.lookAt(0, 1.85, 0);
 
     // Lighting
     var hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.95);
@@ -372,7 +375,7 @@
         pg.add(scrMesh);
 
         scene.add(pg);
-        return { group: pg, screen: scr };
+        return { group: pg, screen: scr, base: base, scrMesh: scrMesh };
     }
 
     var podiumLeft = createPodium(-4.35, 0.34, 0x1e40af);
@@ -526,27 +529,83 @@
         }).observe(boardEl, { subtree: true, attributes: true, attributeFilter: ['class'] });
     }
 
-    // Raycaster: Klik langsung bar di Layar LED 3D untuk membuka jawaban
+    // Interactive 3D Room: Drag to Orbit, Scroll to Zoom, Click LED Bars & 3D Podiums!
     var raycaster = new THREE.Raycaster();
     var pointer = new THREE.Vector2();
-    canvas.addEventListener('click', function (ev) {
+    var isDragging = false;
+    var dragMoved = 0;
+    var lastX = 0, lastY = 0;
+
+    canvas.addEventListener('pointerdown', function (ev) {
+        isDragging = true;
+        dragMoved = 0;
+        lastX = ev.clientX;
+        lastY = ev.clientY;
+    });
+
+    window.addEventListener('pointermove', function (ev) {
+        if (!isDragging) return;
+        var dx = ev.clientX - lastX;
+        var dy = ev.clientY - lastY;
+        dragMoved += Math.abs(dx) + Math.abs(dy);
+        lastX = ev.clientX;
+        lastY = ev.clientY;
+        camYaw = Math.max(-0.75, Math.min(0.75, camYaw - dx * 0.004));
+        camPitch = Math.max(-0.08, Math.min(0.42, camPitch + dy * 0.003));
+    });
+
+    window.addEventListener('pointerup', function (ev) {
+        if (!isDragging) return;
+        isDragging = false;
+        if (dragMoved > 6) return; // Dragged to orbit room, not a click
+
         var rect = canvas.getBoundingClientRect();
         pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
         pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
-        var hits = raycaster.intersectObject(ledInner);
-        if (hits && hits.length && hits[0].uv) {
-            var u = hits[0].uv.x, v = hits[0].uv.y;
+
+        // 1. Check click on Giant 3D LED Survey Bars
+        var ledHits = raycaster.intersectObject(ledInner);
+        if (ledHits && ledHits.length && ledHits[0].uv) {
+            var u = ledHits[0].uv.x, v = ledHits[0].uv.y;
             for (var i = 0; i < ledSlotBoxes.length; i++) {
                 var b = ledSlotBoxes[i];
                 if (u >= b.u0 && u <= b.u1 && v >= b.v0 && v <= b.v1) {
                     var domSlots = document.querySelectorAll('#answer-board .answer-slot');
                     if (domSlots[b.idx]) domSlots[b.idx].click();
-                    break;
+                    return;
                 }
             }
         }
+
+        // 2. Check click on Left 3D Podium (switches to Left teams)
+        var leftHits = raycaster.intersectObjects([podiumLeft.base, podiumLeft.scrMesh]);
+        if (leftHits && leftHits.length) {
+            var lUnits = document.querySelectorAll('#teams-left .podium-unit');
+            if (lUnits.length) {
+                var uIdx = (lUnits.length > 1 && leftHits[0].uv && leftHits[0].uv.x > 0.5) ? 1 : 0;
+                lUnits[uIdx].click();
+                syncPodiumScores();
+            }
+            return;
+        }
+
+        // 3. Check click on Right 3D Podium (switches to Right teams)
+        var rightHits = raycaster.intersectObjects([podiumRight.base, podiumRight.scrMesh]);
+        if (rightHits && rightHits.length) {
+            var rUnits = document.querySelectorAll('#teams-right .podium-unit');
+            if (rUnits.length) {
+                var rIdx = (rUnits.length > 1 && rightHits[0].uv && rightHits[0].uv.x > 0.5) ? 1 : 0;
+                rUnits[rIdx].click();
+                syncPodiumScores();
+            }
+        }
     });
+
+    canvas.addEventListener('wheel', function (ev) {
+        ev.preventDefault();
+        camDist = Math.max(8.2, Math.min(16.5, camDist + ev.deltaY * 0.008));
+    }, { passive: false });
 
     // Observe Question, Answer Board & Strikes so 3D LED Screen stays 100% live
     ['question-text', 'question-number', 'answer-board', 'strike-indicators'].forEach(function (id) {
@@ -578,8 +637,13 @@
         }
 
         if (!prefersReduced) {
-            camera.position.x += (targetCamX + Math.sin(t * 0.35) * 0.18 - camera.position.x) * 0.04;
-            camera.lookAt(0, 2.25, 0);
+            var desiredX = Math.sin(camYaw) * camDist + targetCamX * 0.6;
+            var desiredZ = Math.cos(camYaw) * camDist;
+            var desiredY = 2.0 + Math.sin(camPitch) * 6.5;
+            camera.position.x += (desiredX - camera.position.x) * 0.08;
+            camera.position.y += (desiredY - camera.position.y) * 0.08;
+            camera.position.z += (desiredZ - camera.position.z) * 0.08;
+            camera.lookAt(0, 1.9, -0.4);
 
             for (var i = 0; i < characters.length; i++) {
                 var c = characters[i];
