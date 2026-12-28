@@ -49,14 +49,24 @@
     inset: 0;
     width: 100vw;
     height: 100vh;
-    z-index: 0;
-    pointer-events: none;
+    z-index: 1;
+    pointer-events: auto;
+    cursor: pointer;
 }
 
 .topbar,
 .stage {
     position: relative;
     z-index: 2;
+    pointer-events: none;
+}
+
+.topbar *,
+.answer-form *,
+.studio-controls-bar *,
+.studio-wing *,
+#btn-exit-stage {
+    pointer-events: auto;
 }
 
 /* Normal document flow — eliminates all overlap bugs permanently */
@@ -160,31 +170,66 @@ body,
     color: #ffffff !important;
 }
 
-/* Main Stage Grid — Center Giant LED Only so Left/Right 3D Podiums & People Stay 100% Visible! */
+/* Hide HTML Survey Board visually (now rendered directly on the Giant 3D LED Screen!) */
+.studio-screen.tv-cabinet .question-banner,
+.studio-screen.tv-cabinet #answer-board,
+.center-meta-row {
+    position: fixed !important;
+    left: -9999px !important;
+    top: -9999px !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Slim Bottom Host Dock — leaves 85% of screen completely open for Full 3D Studio */
 .stage {
-    padding: 12px 20px 18px !important;
-    max-width: 1460px;
+    padding: 0 16px 12px !important;
+    max-width: 1060px;
     margin: 0 auto;
-    min-height: calc(100vh - 58px) !important;
+    min-height: calc(100vh - 56px) !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: flex-start !important;
+    justify-content: flex-end !important;
 }
 
 .studio-arena {
-    display: grid !important;
-    grid-template-columns: minmax(0, 820px) !important;
-    justify-content: center !important;
-    gap: 12px !important;
-    align-items: start !important;
-    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
 }
 
 .studio-center {
     display: flex !important;
     flex-direction: column !important;
-    gap: 10px !important;
-    min-height: 0 !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 820px !important;
+}
+
+.studio-screen.tv-cabinet,
+.tv-cabinet,
+[data-theme="light"] .tv-cabinet,
+[data-theme="dark"] .tv-cabinet {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    height: auto !important;
+}
+
+.tv-display {
+    background: var(--st-surface) !important;
+    border: 1px solid var(--st-border) !important;
+    border-radius: 10px !important;
+    padding: 8px 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
 }
 
 /* Compact Horizontal Team Selector Strip at Bottom (does NOT block 3D Podiums!) */

@@ -29,9 +29,9 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 2.8, 12.6);
-    camera.lookAt(0, 2.15, 0);
+    var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 2.55, 11.4);
+    camera.lookAt(0, 2.25, 0);
 
     // Lighting
     var hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.95);
@@ -88,21 +88,141 @@
     truss.position.set(0, 4.4, -1.5);
     scene.add(truss);
 
-    // Center Giant LED Screen Frame (elevated cleanly above the 3D people)
-    var ledFrame = new THREE.Mesh(new THREE.BoxGeometry(9.6, 4.1, 0.24), screenFrameMat);
-    ledFrame.position.set(0, 4.05, -2.6);
+    // Giant Interactive 3D Survey LED Screen (renders Question + 2x4 Answer Bars directly in 3D!)
+    var ledFrame = new THREE.Mesh(new THREE.BoxGeometry(10.2, 4.9, 0.28), screenFrameMat);
+    ledFrame.position.set(0, 3.85, -2.35);
     ledFrame.castShadow = true;
     scene.add(ledFrame);
 
-    var ledGlowMat = new THREE.MeshStandardMaterial({
-        color: 0x0f2442,
-        emissive: 0x13356b,
-        emissiveIntensity: 0.35,
-        roughness: 0.4
-    });
-    var ledInner = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 3.75), ledGlowMat);
-    ledInner.position.set(0, 4.05, -2.47);
+    var ledCanvas = document.createElement('canvas');
+    ledCanvas.width = 1280;
+    ledCanvas.height = 620;
+    var ledCtx = ledCanvas.getContext('2d');
+    var ledTex = new THREE.CanvasTexture(ledCanvas);
+    ledTex.colorSpace = THREE.SRGBColorSpace;
+    ledTex.anisotropy = renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1;
+
+    var ledGlowMat = new THREE.MeshBasicMaterial({ map: ledTex });
+    var ledInner = new THREE.Mesh(new THREE.PlaneGeometry(9.8, 4.55), ledGlowMat);
+    ledInner.position.set(0, 3.85, -2.2);
     scene.add(ledInner);
+
+    var ledSlotBoxes = [];
+
+    function wrapCanvasText(ctx, text, x, y, maxW, lineH, maxLines) {
+        var words = String(text || '').split(/\s+/);
+        var lines = [];
+        var cur = '';
+        for (var i = 0; i < words.length; i++) {
+            var test = cur ? (cur + ' ' + words[i]) : words[i];
+            if (ctx.measureText(test).width > maxW && cur) {
+                lines.push(cur);
+                cur = words[i];
+            } else {
+                cur = test;
+            }
+        }
+        if (cur) lines.push(cur);
+        if (lines.length > maxLines) {
+            lines = lines.slice(0, maxLines);
+            lines[maxLines - 1] = lines[maxLines - 1].slice(0, -3) + '...';
+        }
+        var startY = y - ((lines.length - 1) * lineH) / 2;
+        for (var j = 0; j < lines.length; j++) {
+            ctx.fillText(lines[j], x, startY + j * lineH);
+        }
+    }
+
+    function drawLedSurveyBoard() {
+        var w = ledCanvas.width, h = ledCanvas.height;
+        ledCtx.fillStyle = '#07152b';
+        ledCtx.fillRect(0, 0, w, h);
+
+        // Subtle outer border
+        ledCtx.strokeStyle = mood === 'wrong' ? '#ef4444' : (mood === 'celebrate' ? '#10b981' : '#2563eb');
+        ledCtx.lineWidth = 8;
+        ledCtx.strokeRect(4, 4, w - 8, h - 8);
+
+        // Header Question Box
+        var qNum = (document.getElementById('question-number') || {}).textContent || 'Soal';
+        var qText = (document.getElementById('question-text') || {}).textContent || 'Memuat pertanyaan...';
+
+        ledCtx.fillStyle = '#0d2244';
+        ledCtx.fillRect(28, 22, w - 56, 134);
+        ledCtx.strokeStyle = '#24477a';
+        ledCtx.lineWidth = 2;
+        ledCtx.strokeRect(28, 22, w - 56, 134);
+
+        ledCtx.fillStyle = '#93c5fd';
+        ledCtx.font = 'bold 18px Segoe UI, sans-serif';
+        ledCtx.textAlign = 'center';
+        ledCtx.fillText(qNum.toUpperCase(), w / 2, 50);
+
+        ledCtx.fillStyle = '#ffffff';
+        ledCtx.font = 'bold 31px Segoe UI, sans-serif';
+        wrapCanvasText(ledCtx, qText, w / 2, 102, w - 120, 38, 2);
+
+        // Read Answer Slots from DOM
+        var slots = document.querySelectorAll('#answer-board .answer-slot');
+        ledSlotBoxes = [];
+        var cols = 2;
+        var padX = 32, gapX = 20, gapY = 14;
+        var startY = 176;
+        var cardW = (w - padX * 2 - gapX) / cols;
+        var cardH = 86;
+
+        for (var i = 0; i < slots.length; i++) {
+            var s = slots[i];
+            var col = i % 2;
+            var row = Math.floor(i / 2);
+            var x = padX + col * (cardW + gapX);
+            var y = startY + row * (cardH + gapY);
+            var revealed = s.classList.contains('revealed');
+
+            var numTxt = ((s.querySelector('.slot-num') || {}).textContent || String(i + 1)).trim();
+            var ansEl = s.querySelector('.slot-answer') || s.querySelector('.slot-text');
+            var ansTxt = revealed && ansEl ? ansEl.textContent.trim() : '•  •  •  •  •  •  •';
+            var ptsTxt = ((s.querySelector('.slot-points') || {}).textContent || '0').trim();
+
+            ledCtx.fillStyle = revealed ? '#0d7a5f' : '#1554b5';
+            ledCtx.fillRect(x, y, cardW, cardH);
+            ledCtx.strokeStyle = revealed ? '#34d399' : '#4b86e8';
+            ledCtx.lineWidth = 3;
+            ledCtx.strokeRect(x, y, cardW, cardH);
+
+            // Number box
+            ledCtx.fillStyle = 'rgba(0,0,0,0.22)';
+            ledCtx.fillRect(x, y, 68, cardH);
+            ledCtx.fillStyle = '#dbeafe';
+            ledCtx.font = 'bold 28px Segoe UI, sans-serif';
+            ledCtx.textAlign = 'center';
+            ledCtx.fillText(numTxt, x + 34, y + 53);
+
+            // Points box
+            ledCtx.fillStyle = 'rgba(0,0,0,0.26)';
+            ledCtx.fillRect(x + cardW - 96, y, 96, cardH);
+            ledCtx.fillStyle = '#ffffff';
+            ledCtx.font = 'bold 30px Segoe UI, sans-serif';
+            ledCtx.fillText(ptsTxt, x + cardW - 48, y + 54);
+
+            // Answer text
+            ledCtx.fillStyle = '#ffffff';
+            ledCtx.font = revealed ? 'bold 25px Segoe UI, sans-serif' : '600 22px Segoe UI, sans-serif';
+            ledCtx.fillText(ansTxt.slice(0, 26), x + 68 + (cardW - 164) / 2, y + 52);
+
+            ledSlotBoxes.push({ idx: i, u0: x / w, u1: (x + cardW) / w, v0: 1 - (y + cardH) / h, v1: 1 - y / h });
+        }
+
+        // Bottom Status Strip on 3D LED
+        var strikes = document.querySelectorAll('#strike-indicators .strike-box.active, #strike-indicators .strike-box.hit').length;
+        var revCount = document.querySelectorAll('#answer-board .answer-slot.revealed').length;
+        ledCtx.fillStyle = '#93c5fd';
+        ledCtx.font = '600 18px Segoe UI, sans-serif';
+        ledCtx.textAlign = 'center';
+        ledCtx.fillText('Terbuka: ' + revCount + ' / ' + slots.length + '   •   Kesalahan: ' + strikes + ' / 3   •   Klik langsung kotak di layar 3D untuk membuka', w / 2, h - 18);
+
+        ledTex.needsUpdate = true;
+    }
 
     // Stylized 3D Character Builder (Clean Matte/Clay Modern Proportions)
     function createCharacter(shirtHex, skinHex, accentHex, scale) {
@@ -345,16 +465,14 @@
             podiumBodyMat.color.setHex(0x1e3557);
             backdropMat.color.setHex(0x0b192e);
             hemiLight.intensity = 0.72;
-            ledGlowMat.emissiveIntensity = 0.55;
         } else {
             scene.background = new THREE.Color(0xeef2f7);
             scene.fog = new THREE.Fog(0xeef2f7, 16, 30);
             floorMat.color.setHex(0xdce4ef);
             deckMat.color.setHex(0xf8fafc);
-            podiumBodyMat.color.setHex(0xffffff);
+            podiumBodyMat.color.setHex(0xf8fafc);
             backdropMat.color.setHex(0xe8eef6);
             hemiLight.intensity = 1.05;
-            ledGlowMat.emissiveIntensity = 0.25;
         }
     }
     applyTheme();
@@ -408,6 +526,40 @@
         }).observe(boardEl, { subtree: true, attributes: true, attributeFilter: ['class'] });
     }
 
+    // Raycaster: Klik langsung bar di Layar LED 3D untuk membuka jawaban
+    var raycaster = new THREE.Raycaster();
+    var pointer = new THREE.Vector2();
+    canvas.addEventListener('click', function (ev) {
+        var rect = canvas.getBoundingClientRect();
+        pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        var hits = raycaster.intersectObject(ledInner);
+        if (hits && hits.length && hits[0].uv) {
+            var u = hits[0].uv.x, v = hits[0].uv.y;
+            for (var i = 0; i < ledSlotBoxes.length; i++) {
+                var b = ledSlotBoxes[i];
+                if (u >= b.u0 && u <= b.u1 && v >= b.v0 && v <= b.v1) {
+                    var domSlots = document.querySelectorAll('#answer-board .answer-slot');
+                    if (domSlots[b.idx]) domSlots[b.idx].click();
+                    break;
+                }
+            }
+        }
+    });
+
+    // Observe Question, Answer Board & Strikes so 3D LED Screen stays 100% live
+    ['question-text', 'question-number', 'answer-board', 'strike-indicators'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && window.MutationObserver) {
+            new MutationObserver(drawLedSurveyBoard).observe(el, {
+                childList: true, subtree: true, characterData: true, attributes: true
+            });
+        }
+    });
+    setTimeout(drawLedSurveyBoard, 250);
+    setInterval(drawLedSurveyBoard, 1200);
+
     // Resize Handler
     window.addEventListener('resize', function () {
         camera.aspect = window.innerWidth / window.innerHeight;
@@ -422,13 +574,12 @@
 
         if (mood !== 'idle' && now > moodUntil) {
             mood = 'idle';
-            ledGlowMat.color.setHex(0x1d56c6);
-            ledGlowMat.emissive.setHex(0x1d4ed8);
+            drawLedSurveyBoard();
         }
 
         if (!prefersReduced) {
-            camera.position.x += (targetCamX + Math.sin(t * 0.35) * 0.22 - camera.position.x) * 0.04;
-            camera.lookAt(0, 2.15, 0);
+            camera.position.x += (targetCamX + Math.sin(t * 0.35) * 0.18 - camera.position.x) * 0.04;
+            camera.lookAt(0, 2.25, 0);
 
             for (var i = 0; i < characters.length; i++) {
                 var c = characters[i];
@@ -438,15 +589,11 @@
                     u.armL.rotation.z = -2.4;
                     u.armR.rotation.z = 2.4;
                     u.head.rotation.y = Math.sin(t * 6) * 0.12;
-                    ledGlowMat.color.setHex(0x0f766e);
-                    ledGlowMat.emissive.setHex(0x0f766e);
                 } else if (mood === 'wrong') {
                     c.position.y = 0;
                     u.armL.rotation.z = -0.15;
                     u.armR.rotation.z = 0.15;
                     u.head.rotation.y = Math.sin(t * 22) * 0.35;
-                    ledGlowMat.color.setHex(0xc81e1e);
-                    ledGlowMat.emissive.setHex(0xc81e1e);
                 } else {
                     c.position.y = Math.sin(t * 1.8 + u.phase) * 0.02;
                     u.armL.rotation.z = -0.12 + Math.sin(t * 1.5 + u.phase) * 0.05;
