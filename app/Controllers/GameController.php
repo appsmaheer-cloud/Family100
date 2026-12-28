@@ -133,6 +133,39 @@ class GameController extends Controller
         $this->json(['ok' => true]);
     }
 
+    public function listWordPuzzles(): void
+    {
+        $mode = ($_GET['mode'] ?? '') === 'menjebak' ? 'menjebak' : (($_GET['mode'] ?? '') === 'lurus' ? 'lurus' : '');
+        $pdo = \App\Core\Database::getConnection();
+        if ($mode !== '') {
+            $stmt = $pdo->prepare('SELECT id, mode, clue, answer_word, explanation, points FROM word_puzzles WHERE mode = :m ORDER BY id ASC');
+            $stmt->execute([':m' => $mode]);
+            $rows = $stmt->fetchAll();
+        } else {
+            $rows = $pdo->query('SELECT id, mode, clue, answer_word, explanation, points FROM word_puzzles ORDER BY id ASC')->fetchAll();
+        }
+        $this->json(['ok' => true, 'puzzles' => $rows]);
+    }
+
+    public function storeWordPuzzle(): void
+    {
+        $body = $this->getJsonBody();
+        $mode = ($body['mode'] ?? 'lurus') === 'menjebak' ? 'menjebak' : 'lurus';
+        $clue = trim((string)($body['clue'] ?? ''));
+        $answer = mb_strtoupper(trim((string)($body['answer_word'] ?? '')), 'UTF-8');
+        $exp = trim((string)($body['explanation'] ?? ''));
+        $points = max(10, min(500, (int)($body['points'] ?? 100)));
+
+        if ($clue === '' || $answer === '') {
+            $this->json(['ok' => false, 'error' => 'Petunjuk dan jawaban wajib diisi.'], 400);
+            return;
+        }
+        $pdo = \App\Core\Database::getConnection();
+        $stmt = $pdo->prepare('INSERT INTO word_puzzles (mode, clue, answer_word, explanation, points) VALUES (?, ?, ?, ?, ?)');
+        $stmt->execute([$mode, $clue, $answer, $exp, $points]);
+        $this->json(['ok' => true, 'id' => (int)$pdo->lastInsertId()]);
+    }
+
     private function sanitizeRoom(string $room): string
     {
         $clean = strtoupper((string)preg_replace('/[^a-zA-Z0-9_-]/', '', $room));

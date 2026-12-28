@@ -234,61 +234,82 @@
         ledTex.needsUpdate = true;
     }
 
-    // Stylized 3D Character Builder (Clean Matte/Clay Modern Proportions)
+    // Stylized 3D Character Builder (Sculpted Neck, Shoulders, Jacket Lapels & Two-Part Arms)
     function createCharacter(shirtHex, skinHex, accentHex, scale) {
         var g = new THREE.Group();
         var s = scale || 1;
-        var skinMat = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.45, metalness: 0.05 });
-        var shirtMat = new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.5, metalness: 0.08 });
+        var skinMat = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.45, metalness: 0.04 });
+        var shirtMat = new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.48, metalness: 0.08 });
+        var pantsMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
         var hairMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
         var accentMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.35 });
 
-        // Torso
-        var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * s, 0.3 * s, 0.72 * s, 20), shirtMat);
-        torso.position.y = 0.96 * s;
+        // Lower waist / hips
+        var waist = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * s, 0.25 * s, 0.42 * s, 20), pantsMat);
+        waist.position.y = 0.42 * s;
+        g.add(waist);
+
+        // Tailored Torso / Jacket
+        var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.27 * s, 0.24 * s, 0.62 * s, 22), shirtMat);
+        torso.position.y = 0.94 * s;
         torso.castShadow = true;
         g.add(torso);
 
-        // Collar / Tie Accent
-        var collar = new THREE.Mesh(new THREE.CylinderGeometry(0.11 * s, 0.14 * s, 0.12 * s, 16), accentMat);
-        collar.position.y = 1.32 * s;
+        // Rounded Shoulders
+        var shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.11 * s, 14, 14), shirtMat);
+        shoulderL.position.set(-0.27 * s, 1.19 * s, 0);
+        var shoulderR = shoulderL.clone();
+        shoulderR.position.x = 0.27 * s;
+        g.add(shoulderL, shoulderR);
+
+        // Neck + Shirt Collar
+        var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08 * s, 0.095 * s, 0.14 * s, 16), skinMat);
+        neck.position.y = 1.32 * s;
+        g.add(neck);
+
+        var collar = new THREE.Mesh(new THREE.CylinderGeometry(0.13 * s, 0.16 * s, 0.09 * s, 16), accentMat);
+        collar.position.y = 1.26 * s;
         g.add(collar);
 
-        // Head Group (for subtle nods / shakes)
+        // Head Group
         var headGroup = new THREE.Group();
         headGroup.position.y = 1.56 * s;
 
-        var head = new THREE.Mesh(new THREE.SphereGeometry(0.23 * s, 24, 24), skinMat);
+        var head = new THREE.Mesh(new THREE.SphereGeometry(0.225 * s, 24, 24), skinMat);
         head.castShadow = true;
         headGroup.add(head);
 
-        var hair = new THREE.Mesh(new THREE.SphereGeometry(0.24 * s, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+        var hair = new THREE.Mesh(new THREE.SphereGeometry(0.236 * s, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
         hair.position.y = 0.03 * s;
         headGroup.add(hair);
 
-        // Minimal clean eyes
         var eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-        var eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.024 * s, 10, 10), eyeMat);
-        eyeL.position.set(-0.075 * s, 0.02 * s, 0.21 * s);
+        var eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.023 * s, 10, 10), eyeMat);
+        eyeL.position.set(-0.075 * s, 0.02 * s, 0.205 * s);
         var eyeR = eyeL.clone();
         eyeR.position.x = 0.075 * s;
         headGroup.add(eyeL, eyeR);
 
         g.add(headGroup);
 
-        // Arms (for celebration raise)
-        var armGeo = new THREE.CylinderGeometry(0.065 * s, 0.055 * s, 0.54 * s, 12);
+        // Arms + Hands
+        var armGeo = new THREE.CylinderGeometry(0.062 * s, 0.052 * s, 0.48 * s, 12);
+        var handGeo = new THREE.SphereGeometry(0.055 * s, 12, 12);
         var armLGroup = new THREE.Group();
-        armLGroup.position.set(-0.31 * s, 1.24 * s, 0);
+        armLGroup.position.set(-0.32 * s, 1.19 * s, 0);
         var armL = new THREE.Mesh(armGeo, shirtMat);
         armL.position.y = -0.22 * s;
-        armLGroup.add(armL);
+        var handL = new THREE.Mesh(handGeo, skinMat);
+        handL.position.y = -0.48 * s;
+        armLGroup.add(armL, handL);
 
         var armRGroup = new THREE.Group();
-        armRGroup.position.set(0.31 * s, 1.24 * s, 0);
+        armRGroup.position.set(0.32 * s, 1.19 * s, 0);
         var armR = new THREE.Mesh(armGeo, shirtMat);
         armR.position.y = -0.22 * s;
-        armRGroup.add(armR);
+        var handR = new THREE.Mesh(handGeo, skinMat);
+        handR.position.y = -0.48 * s;
+        armRGroup.add(armR, handR);
 
         g.add(armLGroup, armRGroup);
 

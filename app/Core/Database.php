@@ -54,6 +54,35 @@ class Database
             );
         ");
         $pdo->exec("
+            CREATE TABLE IF NOT EXISTS word_puzzles (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                mode TEXT NOT NULL DEFAULT 'lurus',
+                clue TEXT NOT NULL,
+                answer_word TEXT NOT NULL,
+                explanation TEXT NOT NULL DEFAULT '',
+                points INTEGER NOT NULL DEFAULT 100
+            );
+        ");
+        $wpCount = (int)$pdo->query("SELECT COUNT(*) FROM word_puzzles")->fetchColumn();
+        if ($wpCount === 0) {
+            $insWp = $pdo->prepare("INSERT INTO word_puzzles (mode, clue, answer_word, explanation, points) VALUES (?, ?, ?, ?, ?)");
+            $seedWp = [
+                ['lurus', 'Alat kantor untuk menyatukan lembaran kertas dengan kawat kecil', 'STAPLER', 'Benda wajib di meja administrasi & kantor.', 100],
+                ['lurus', 'Rapat singkat pagi hari sebelum mulai bekerja', 'BRIEFING', 'Koordinasi cepat tim sebelum operasional.', 100],
+                ['lurus', 'Laporan ringkas berisi angka kinerja utama perusahaan', 'DASHBOARD', 'Tampilan visual KPI untuk memudahkan keputusan.', 100],
+                ['lurus', 'Dokumen resmi perjalanan dinas karyawan', 'SURAT TUGAS', 'Dokumen pendukung SPPD sebelum berangkat dinas.', 120],
+                ['lurus', 'Daftar periksa sebelum acara atau sistem dijalankan', 'CHECKLIST', 'Memastikan tidak ada langkah penting yang terlewat.', 100],
+                ['menjebak', 'Benda yang kalau dibeli selalu warna hitam, tapi pas dipakai malah jadi merah dan abu-abu', 'ARANG', 'Saat dibeli hitam, saat dibakar jadi merah bara lalu abu!', 150],
+                ['menjebak', 'Semakin sering diisi, benda ini bukannya makin berat malah makin ringan', 'BALON', 'Diisi gas ringan/helium justru terbang makin ringan!', 150],
+                ['menjebak', 'Bulan apa di kalender yang punya 28 hari?', 'SEMUA BULAN', 'Semua 12 bulan punya minimal 28 hari, bukan cuma Februari!', 150],
+                ['menjebak', 'Masuk miring, keluar miring, tapi selalu bikin ruangan jadi terang atau tertutup', 'PINTU', 'Daun pintu berputar/miring saat dibuka dan ditutup.', 150],
+                ['menjebak', 'Apa yang selalu naik tapi tidak pernah turun lagi seumur hidup?', 'UMUR', 'Usia terus bertambah naik dan tidak pernah berkurang!', 150],
+            ];
+            foreach ($seedWp as $row) {
+                $insWp->execute($row);
+            }
+        }
+        $pdo->exec("
             CREATE TABLE IF NOT EXISTS questions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 question TEXT NOT NULL,

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Susun Kata — Studio Kuis 3D</title>
+    <link rel="icon" type="image/svg+xml" href="assets/img/family100-logo.svg">
+    <style>
+        :root, [data-theme="light"] {
+            --surface: rgba(255, 255, 255, 0.94);
+            --border: #dbe2eb;
+            --text: #0f172a;
+            --muted: #475569;
+            --accent: #1d56c6;
+            --revealed: #0d7a5f;
+            --danger: #c81e1e;
+        }
+        [data-theme="dark"] {
+            --surface: rgba(15, 30, 56, 0.92);
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #2563eb;
+            --revealed: #0f766e;
+            --danger: #c81e1e;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+        #studio-3d-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: auto;
+        }
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .brand { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 10px; }
+        .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .btn {
+            padding: 7px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn.active, .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+        .btn-success {
+            background: var(--revealed);
+            border-color: var(--revealed);
+            color: #ffffff;
+        }
+        .stage {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(860px, calc(100vw - 20px));
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+        }
+        .clue-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .mode-pill {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: #e0e7ff;
+            color: #1e40af;
+        }
+        .mode-pill.trap { background: #fef3c7; color: #92400e; }
+        .clue-text { font-size: 1.05rem; font-weight: 700; margin: 0 0 10px; }
+        .tiles-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        .tile {
+            min-width: 38px;
+            height: 40px;
+            padding: 0 10px;
+            border-radius: 6px;
+            border: 1px solid #3f7fd6;
+            border-bottom: 3px solid #12398a;
+            background: #1d56c6;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .tile:disabled { opacity: 0.35; cursor: default; }
+        .answer-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .answer-input {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1.5px solid var(--border);
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 0.96rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .status-msg {
+            margin: 8px 0 0;
+            font-size: 0.86rem;
+            font-weight: 600;
+            min-height: 20px;
+            color: var(--muted);
+        }
+        .team-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            align-items: center;
+        }
+        .team-chip {
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .team-chip.active { border: 2px solid var(--accent); }
+    </style>
+</head>
+<body>
+    <canvas id="studio-3d-canvas" aria-hidden="true"></canvas>
+
+    <header class="topbar">
+        <div class="brand">
+            <span>Susun Kata 3D</span>
+        </div>
+        <div class="controls">
+            <button type="button" class="btn active" id="btn-mode-all">Semua</button>
+            <button type="button" class="btn" id="btn-mode-lurus">Versi Lurus</button>
+            <button type="button" class="btn" id="btn-mode-menjebak">Versi Menjebak</button>
+            <button type="button" class="btn" id="btn-next">Soal Berikutnya</button>
+            <button type="button" class="btn" id="btn-theme">Mode Gelap</button>
+            <a href="pilih-game.html" class="btn">🎮 Pilih Game</a>
+        </div>
+    </header>
+
+    <main class="stage">
+        <section class="panel">
+            <div class="clue-head">
+                <span id="wp-mode" class="mode-pill">VERSI LURUS</span>
+                <span id="wp-points" style="font-size:0.8rem;font-weight:700;color:var(--muted);">100 Poin</span>
+            </div>
+            <p id="wp-clue" class="clue-text">Memuat soal...</p>
+            <div id="wp-tiles" class="tiles-row"></div>
+            <form id="wp-form" class="answer-row" autocomplete="off">
+                <input id="wp-input" class="answer-input" type="text" placeholder="Klik huruf di atas atau ketik jawaban...">
+                <button type="button" id="btn-clear" class="btn">Hapus</button>
+                <button type="button" id="btn-reveal" class="btn">Buka</button>
+                <button type="submit" class="btn btn-success">Cek</button>
+            </form>
+            <p id="wp-status" class="status-msg"></p>
+        </section>
+
+        <section class="panel" style="padding:8px 12px;">
+            <div id="wp-teams" class="team-strip"></div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="assets/js/studio-3d.js?v=9"></script>
+    <script src="assets/js/shared-scoreboard.js?v=1"></script>
+    <script>
+        (function () {
+            let puzzles = [];
+            let idx = 0;
+            let currentMode = '';
+            let board = window.QuizScoreboard ? window.QuizScoreboard.load() : { activeTeam: 0, teams: [{ name: 'Tim Merah', score: 0 }, { name: 'Tim Biru', score: 0 }] };
+
+            const modeEl = document.getElementById('wp-mode');
+            const ptsEl = document.getElementById('wp-points');
+            const clueEl = document.getElementById('wp-clue');
+            const tilesEl = document.getElementById('wp-tiles');
+            const inputEl = document.getElementById('wp-input');
+            const statusEl = document.getElementById('wp-status');
+            const teamsEl = document.getElementById('wp-teams');
+
+            function renderTeams() {
+                teamsEl.innerHTML = '';
+                (board.teams || []).forEach((t, i) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'team-chip' + (i === board.activeTeam ? ' active' : '');
+                    b.textContent = (t.name || ('Tim ' + (i + 1))) + ': ' + (t.score || 0);
+                    b.addEventListener('click', () => {
+                        if (window.QuizScoreboard) board = window.QuizScoreboard.setActiveTeam(i);
+                        else board.activeTeam = i;
+                        renderTeams();
+                    });
+                    teamsEl.appendChild(b);
+                });
+            }
+
+            function shuffleStr(str) {
+                const chars = str.replace(/\s+/g, '').split('');
+                for (let i = chars.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [chars[i], chars[j]] = [chars[j], chars[i]];
+                }
+                return chars;
+            }
+
+            function renderPuzzle() {
+                const p = puzzles[idx];
+                if (!p) {
+                    clueEl.textContent = 'Belum ada soal untuk mode ini.';
+                    tilesEl.innerHTML = '';
+                    return;
+                }
+                const isTrap = p.mode === 'menjebak';
+                modeEl.textContent = isTrap ? 'VERSI MENJEBAK' : 'VERSI LURUS';
+                modeEl.className = 'mode-pill' + (isTrap ? ' trap' : '');
+                ptsEl.textContent = p.points + ' Poin';
+                clueEl.textContent = (idx + 1) + '. ' + p.clue;
+                inputEl.value = '';
+                statusEl.textContent = '';
+
+                tilesEl.innerHTML = '';
+                shuffleStr(p.answer_word).forEach((ch) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'tile';
+                    btn.textContent = ch;
+                    btn.addEventListener('click', () => {
+                        inputEl.value += ch;
+                        btn.disabled = true;
+                    });
+                    tilesEl.appendChild(btn);
+                });
+            }
+
+            function loadPuzzles(mode) {
+                currentMode = mode;
+                const url = './index.php?action=word_puzzles' + (mode ? '&mode=' + encodeURIComponent(mode) : '');
+                fetch(url).then(r => r.json()).then(d => {
+                    puzzles = (d && d.puzzles) || [];
+                    idx = 0;
+                    renderPuzzle();
+                }).catch(() => {});
+            }
+
+            document.getElementById('btn-clear').addEventListener('click', () => {
+                inputEl.value = '';
+                tilesEl.querySelectorAll('.tile').forEach(b => b.disabled = false);
+            });
+
+            document.getElementById('btn-reveal').addEventListener('click', () => {
+                const p = puzzles[idx];
+                if (!p) return;
+                inputEl.value = p.answer_word;
+                statusEl.textContent = 'Jawaban: ' + p.answer_word + (p.explanation ? ' — ' + p.explanation : '');
+                statusEl.style.color = '#1d56c6';
+            });
+
+            document.getElementById('wp-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const p = puzzles[idx];
+                if (!p) return;
+                const guess = inputEl.value.trim().toUpperCase().replace(/\s+/g, ' ');
+                const target = p.answer_word.trim().toUpperCase().replace(/\s+/g, ' ');
+                if (guess === target) {
+                    if (window.QuizScoreboard) board = window.QuizScoreboard.addPoints(board.activeTeam, Number(p.points || 100));
+                    renderTeams();
+                    statusEl.textContent = 'Benar! +' + p.points + ' poin. ' + (p.explanation || '');
+                    statusEl.style.color = '#0d7a5f';
+                    if (window.Studio3D) window.Studio3D.celebrate();
+                } else {
+                    statusEl.textContent = 'Belum tepat — coba susun ulang hurufnya!';
+                    statusEl.style.color = '#c81e1e';
+                    if (window.Studio3D) window.Studio3D.wrong();
+                }
+            });
+
+            document.getElementById('btn-next').addEventListener('click', () => {
+                if (!puzzles.length) return;
+                idx = (idx + 1) % puzzles.length;
+                renderPuzzle();
+            });
+
+            [['btn-mode-all', ''], ['btn-mode-lurus', 'lurus'], ['btn-mode-menjebak', 'menjebak']].forEach(([id, m]) => {
+                document.getElementById(id).addEventListener('click', () => {
+                    ['btn-mode-all', 'btn-mode-lurus', 'btn-mode-menjebak'].forEach(k => document.getElementById(k).classList.remove('active'));
+                    document.getElementById(id).classList.add('active');
+                    loadPuzzles(m);
+                });
+            });
+
+            const themeBtn = document.getElementById('btn-theme');
+            themeBtn.addEventListener('click', () => {
+                const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', next);
+                themeBtn.textContent = next === 'dark' ? 'Mode Terang' : 'Mode Gelap';
+            });
+
+            renderTeams();
+            loadPuzzles('');
+        })();
+    </script>
+</body>
+</html>

@@ -87,7 +87,8 @@
                 </section>
 
                 <div class="panel studio-controls-bar">
-                    <button type="button" id="btn-add-team" class="btn btn-primary btn-sm">+ Tambah Tim</button>
+                    <button type="button" id="btn-add-team" class="btn btn-primary btn-sm">+ Tim</button>
+                    <button type="button" id="btn-remove-last-team" class="btn btn-secondary btn-sm">- Tim</button>
                     <button type="button" id="btn-reset-buzz" class="btn btn-secondary btn-sm">🔔 Reset Bel</button>
                     <button type="button" id="btn-tetot" class="btn btn-danger btn-sm">✕ TETOT! (Salah)</button>
                     <button type="button" id="btn-reveal-all" class="btn btn-secondary btn-sm">Buka Semua</button>
@@ -259,8 +260,13 @@
         (function () {
             var enterBtn = document.getElementById('btn-stage-clean');
             var exitBtn = document.getElementById('btn-exit-stage');
+            var rmBtn = document.getElementById('btn-remove-last-team');
             if (enterBtn) enterBtn.addEventListener('click', function () { document.body.classList.add('stage-clean'); });
             if (exitBtn) exitBtn.addEventListener('click', function () { document.body.classList.remove('stage-clean'); });
+            if (rmBtn) rmBtn.addEventListener('click', function () {
+                var btns = document.querySelectorAll('.podium-remove');
+                if (btns.length) btns[btns.length - 1].click();
+            });
         })();
     </script>
 </body>
