@@ -303,8 +303,9 @@
     }
 
     // Build Left & Right 3D Podiums + Contestant Teams
-    // Dynamic Per-Team 3D Podiums (1 Podium + 1 Contestant per Team!)
-    var TEAM_SHIRTS = [0x1e3a8a, 0x0f766e, 0x1d4ed8, 0x115e59, 0x334155, 0x0369a1, 0x4338ca, 0x047857];
+    // Dynamic Per-Team 3D Podiums (1 Podium + 1 Contestant per Team with Matching Team Colors!)
+    var TEAM_SHIRTS = [0xdc2626, 0x2563eb, 0xd97706, 0x059669, 0x7c3aed, 0x0891b2, 0xe11d48, 0x4f46e5];
+    var TEAM_HEX    = ['#dc2626', '#2563eb', '#d97706', '#059669', '#7c3aed', '#0891b2', '#e11d48', '#4f46e5'];
     var SKINS = [0xf2c9ac, 0xe5b28e, 0xf1c29f, 0xdba682];
 
     function createScoreScreen() {
@@ -382,7 +383,7 @@
         dynamicTeamGroup.add(contestant);
         characters.push(contestant);
 
-        drawSinglePodiumScreen(scr, team, '#3b82f6');
+        drawSinglePodiumScreen(scr, team, TEAM_HEX[team.teamIdx % TEAM_HEX.length]);
         teamPodiumEntries.push({
             teamIdx: team.teamIdx,
             base: base,
@@ -447,7 +448,7 @@
             var entry = teamPodiumEntries[k];
             for (var m = 0; m < all.length; m++) {
                 if (all[m].teamIdx === entry.teamIdx) {
-                    drawSinglePodiumScreen(entry.screen, all[m], '#3b82f6');
+                    drawSinglePodiumScreen(entry.screen, all[m], TEAM_HEX[all[m].teamIdx % TEAM_HEX.length]);
                     break;
                 }
             }
@@ -749,13 +750,15 @@
         }
 
         if (!prefersReduced) {
-            var desiredX = Math.sin(camYaw) * camDist + targetCamX * 0.6;
-            var desiredZ = Math.cos(camYaw) * camDist;
-            var desiredY = 2.0 + Math.sin(camPitch) * 6.5;
+            var aspect = window.innerWidth / Math.max(1, window.innerHeight);
+            var effDist = aspect < 1 ? camDist * Math.min(2.35, 1.12 / aspect) : camDist;
+            var desiredX = Math.sin(camYaw) * effDist + targetCamX * 0.6;
+            var desiredZ = Math.cos(camYaw) * effDist;
+            var desiredY = (aspect < 1 ? 2.6 : 2.0) + Math.sin(camPitch) * 6.5;
             camera.position.x += (desiredX - camera.position.x) * 0.08;
             camera.position.y += (desiredY - camera.position.y) * 0.08;
             camera.position.z += (desiredZ - camera.position.z) * 0.08;
-            camera.lookAt(0, 1.9, -0.4);
+            camera.lookAt(0, aspect < 1 ? 1.55 : 1.9, -0.4);
 
             for (var i = 0; i < characters.length; i++) {
                 var c = characters[i];

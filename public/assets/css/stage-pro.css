@@ -648,3 +648,73 @@ body.stage-clean #btn-exit-stage { display: inline-flex; }
     .tv-display .answer-board { grid-template-columns: 1fr !important; }
     .wing-podiums { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important; }
 }
+
+/* Mobile Portrait Clean Layout — Zero Overlap with 3D Studio */
+@media (max-width: 768px) {
+    .topbar,
+    [data-theme="light"] .topbar,
+    [data-theme="dark"] .topbar {
+        padding: 6px 10px !important;
+        min-height: 0 !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+    }
+    .brand {
+        gap: 8px !important;
+    }
+    .brand-logo { height: 26px !important; }
+    .brand-title { font-size: 0.9rem !important; }
+    .brand-sub { display: none !important; }
+    .topbar-controls {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        gap: 5px !important;
+        padding-bottom: 2px;
+    }
+    .topbar-controls > * {
+        flex: 0 0 auto !important;
+    }
+    .select-control {
+        max-width: 145px !important;
+        padding: 4px 8px !important;
+        font-size: 0.76rem !important;
+    }
+    .topbar-controls .btn {
+        padding: 5px 8px !important;
+        font-size: 0.74rem !important;
+    }
+
+    .stage {
+        bottom: 6px !important;
+        width: calc(100vw - 12px) !important;
+    }
+    .tv-display {
+        padding: 6px 8px !important;
+        gap: 5px !important;
+    }
+    .tv-display .turn-bar {
+        padding: 4px 8px !important;
+        font-size: 0.76rem !important;
+    }
+    .tv-display .answer-input {
+        min-height: 36px !important;
+        padding: 6px 10px !important;
+        font-size: 0.85rem !important;
+    }
+    .tv-display #btn-submit {
+        min-height: 36px !important;
+        padding: 0 12px !important;
+        font-size: 0.8rem !important;
+    }
+    .studio-controls-bar {
+        padding: 5px 6px !important;
+        gap: 4px !important;
+    }
+    .studio-controls-bar .btn {
+        padding: 4px 7px !important;
+        font-size: 0.72rem !important;
+    }
+}
