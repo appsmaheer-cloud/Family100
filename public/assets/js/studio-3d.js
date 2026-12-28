@@ -303,143 +303,192 @@
     }
 
     // Build Left & Right 3D Podiums + Contestant Teams
-    // Build Left & Right 3D Podiums WITH Live Score LED Screen Texture
+    // Dynamic Per-Team 3D Podiums (1 Podium + 1 Contestant per Team!)
+    var TEAM_SHIRTS = [0x1e3a8a, 0x0f766e, 0x1d4ed8, 0x115e59, 0x334155, 0x0369a1, 0x4338ca, 0x047857];
+    var SKINS = [0xf2c9ac, 0xe5b28e, 0xf1c29f, 0xdba682];
+
     function createScoreScreen() {
         var c = document.createElement('canvas');
-        c.width = 512;
-        c.height = 256;
+        c.width = 360;
+        c.height = 240;
         var tex = new THREE.CanvasTexture(c);
         tex.colorSpace = THREE.SRGBColorSpace;
         return { canvas: c, ctx: c.getContext('2d'), tex: tex };
     }
 
-    function drawPodiumScreen(scr, teams, accentHex) {
+    function drawSinglePodiumScreen(scr, team, accentHex) {
         var ctx = scr.ctx;
-        var w = scr.canvas.width;
-        var h = scr.canvas.height;
+        var w = scr.canvas.width, h = scr.canvas.height;
         ctx.fillStyle = '#091830';
         ctx.fillRect(0, 0, w, h);
 
-        var hasActive = teams.some(function (t) { return t.active; });
-        ctx.strokeStyle = hasActive ? '#fbbf24' : accentHex;
-        ctx.lineWidth = hasActive ? 10 : 6;
-        ctx.strokeRect(5, 5, w - 10, h - 10);
+        ctx.strokeStyle = team.active ? '#fbbf24' : accentHex;
+        ctx.lineWidth = team.active ? 12 : 6;
+        ctx.strokeRect(6, 6, w - 12, h - 12);
 
-        if (!teams.length) {
-            scr.tex.needsUpdate = true;
-            return;
+        if (team.active) {
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+            ctx.fillRect(12, 12, w - 24, h - 24);
         }
 
-        var cols = teams.length;
-        var colW = w / cols;
-        for (var i = 0; i < cols; i++) {
-            var t = teams[i];
-            var x0 = i * colW;
-            if (i > 0) {
-                ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
-                ctx.fillRect(x0, 18, 2, h - 36);
-            }
-            if (t.active) {
-                ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
-                ctx.fillRect(x0 + 8, 10, colW - 16, h - 20);
-            }
-            ctx.fillStyle = t.active ? '#fde68a' : '#cbd5e1';
-            ctx.font = 'bold ' + (cols > 1 ? '26px' : '32px') + ' Segoe UI, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(String(t.name || 'Tim').slice(0, 14), x0 + colW / 2, 68);
+        ctx.fillStyle = team.active ? '#fde68a' : '#cbd5e1';
+        ctx.font = 'bold 30px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(team.name || 'Tim').slice(0, 14), w / 2, 68);
 
-            ctx.fillStyle = '#ffffff';
-            ctx.font = '800 ' + (cols > 1 ? '86px' : '110px') + ' Segoe UI, sans-serif';
-            ctx.fillText(String(t.score || '0'), x0 + colW / 2, 182);
-        }
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 104px Segoe UI, sans-serif';
+        ctx.fillText(String(team.score || '0'), w / 2, 184);
+
         scr.tex.needsUpdate = true;
     }
 
-    function createPodium(xPos, rotY, trimColor) {
+    var dynamicTeamGroup = new THREE.Group();
+    scene.add(dynamicTeamGroup);
+    var teamPodiumEntries = [];
+    var characters = [];
+
+    function buildSingleTeamPodium(team, xPos, zPos, rotY, shirtHex, skinHex) {
         var pg = new THREE.Group();
-        pg.position.set(xPos, 0, 1.9);
+        pg.position.set(xPos, 0, zPos);
         pg.rotation.y = rotY;
 
-        var base = new THREE.Mesh(new THREE.BoxGeometry(2.55, 1.15, 0.76), podiumBodyMat);
-        base.position.y = 0.575;
+        var base = new THREE.Mesh(new THREE.BoxGeometry(1.38, 1.12, 0.72), podiumBodyMat);
+        base.position.y = 0.56;
         base.castShadow = true;
         base.receiveShadow = true;
         pg.add(base);
 
-        var topCap = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.09, 0.88), screenFrameMat);
-        topCap.position.y = 1.18;
+        var topCap = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 0.84), screenFrameMat);
+        topCap.position.y = 1.15;
         pg.add(topCap);
 
-        var trimMat = new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.3, emissive: trimColor, emissiveIntensity: 0.25 });
-        var trim = new THREE.Mesh(new THREE.BoxGeometry(2.56, 0.1, 0.04), trimMat);
-        trim.position.set(0, 1.06, 0.39);
+        var trimMat = new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.3, emissive: shirtHex, emissiveIntensity: 0.25 });
+        var trim = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.09, 0.04), trimMat);
+        trim.position.set(0, 1.04, 0.37);
         pg.add(trim);
 
         var scr = createScoreScreen();
         var scrMat = new THREE.MeshBasicMaterial({ map: scr.tex });
-        var scrMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.26, 0.92), scrMat);
-        scrMesh.position.set(0, 0.54, 0.39);
+        var scrMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.82), scrMat);
+        scrMesh.position.set(0, 0.54, 0.37);
         pg.add(scrMesh);
 
-        scene.add(pg);
-        return { group: pg, screen: scr, base: base, scrMesh: scrMesh };
+        dynamicTeamGroup.add(pg);
+
+        var contestant = createCharacter(shirtHex, skinHex, 0xffffff, 0.94);
+        contestant.position.set(xPos - Math.sin(rotY) * 0.65, 0, zPos - Math.cos(rotY) * 0.65);
+        contestant.rotation.y = rotY;
+        dynamicTeamGroup.add(contestant);
+        characters.push(contestant);
+
+        drawSinglePodiumScreen(scr, team, '#3b82f6');
+        teamPodiumEntries.push({
+            teamIdx: team.teamIdx,
+            base: base,
+            scrMesh: scrMesh,
+            screen: scr
+        });
     }
 
-    var podiumLeft = createPodium(-4.35, 0.34, 0x1e40af);
-    var podiumRight = createPodium(4.35, -0.34, 0x0f766e);
-
-    var characters = [];
-
-    // Left Team (Coordinated Navy/Slate wardrobe)
-    var cL1 = createCharacter(0x1e3a8a, 0xf2c9ac, 0xffffff, 1.02);
-    cL1.position.set(-4.72, 0, 1.12);
-    cL1.rotation.y = 0.34;
-    scene.add(cL1);
-    characters.push(cL1);
-
-    var cL2 = createCharacter(0x1d4ed8, 0xe5b28e, 0xe0f2fe, 0.98);
-    cL2.position.set(-3.82, 0, 1.4);
-    cL2.rotation.y = 0.34;
-    scene.add(cL2);
-    characters.push(cL2);
-
-    // Right Team (Coordinated Deep Teal/Slate wardrobe)
-    var cR1 = createCharacter(0x0f766e, 0xf2c9ac, 0xffffff, 1.02);
-    cR1.position.set(4.72, 0, 1.12);
-    cR1.rotation.y = -0.34;
-    scene.add(cR1);
-    characters.push(cR1);
-
-    var cR2 = createCharacter(0x115e59, 0xdba682, 0xccfbf1, 0.98);
-    cR2.position.set(3.82, 0, 1.4);
-    cR2.rotation.y = -0.34;
-    scene.add(cR2);
-    characters.push(cR2);
-
-    function readWingTeams(containerId) {
-        var el = document.getElementById(containerId);
-        if (!el) return [];
-        var units = el.querySelectorAll('.podium-unit');
-        var list = [];
-        for (var i = 0; i < units.length; i++) {
-            var u = units[i];
-            var sc = u.querySelector('.podium-score');
-            var inp = u.querySelector('input');
-            list.push({
-                name: inp ? inp.value : ('Tim ' + (i + 1)),
-                score: sc ? sc.textContent : '0',
-                active: u.classList.contains('active')
-            });
+    function readAllTeams() {
+        var left = [], right = [];
+        function collect(cid, arr) {
+            var el = document.getElementById(cid);
+            if (!el) return;
+            var units = el.querySelectorAll('.podium-unit');
+            for (var i = 0; i < units.length; i++) {
+                var u = units[i];
+                var sc = u.querySelector('.podium-score');
+                var inp = u.querySelector('input');
+                arr.push({
+                    teamIdx: Number(u.dataset.team || 0),
+                    name: inp ? inp.value : ('Tim ' + (i + 1)),
+                    score: sc ? sc.textContent : '0',
+                    active: u.classList.contains('active')
+                });
+            }
         }
-        return list;
+        collect('teams-left', left);
+        collect('teams-right', right);
+        return { left: left, right: right };
     }
+
+    var lastTeamCountSig = '';
 
     function syncPodiumScores() {
-        var lt = readWingTeams('teams-left');
-        var rt = readWingTeams('teams-right');
-        drawPodiumScreen(podiumLeft.screen, lt, '#3b82f6');
-        drawPodiumScreen(podiumRight.screen, rt, '#14b8a6');
+        var both = readAllTeams();
+        var sig = both.left.length + ':' + both.right.length;
+        if (sig !== lastTeamCountSig) {
+            lastTeamCountSig = sig;
+            while (dynamicTeamGroup.children.length) {
+                dynamicTeamGroup.remove(dynamicTeamGroup.children[0]);
+            }
+            teamPodiumEntries = [];
+            characters = [host];
+
+            both.left.forEach(function (t, i) {
+                var x = -3.05 - i * 1.62;
+                var z = 1.65 - i * 0.42;
+                var rot = 0.28 + i * 0.08;
+                buildSingleTeamPodium(t, x, z, rot, TEAM_SHIRTS[t.teamIdx % TEAM_SHIRTS.length], SKINS[i % SKINS.length]);
+            });
+            both.right.forEach(function (t, i) {
+                var x = 3.05 + i * 1.62;
+                var z = 1.65 - i * 0.42;
+                var rot = -(0.28 + i * 0.08);
+                buildSingleTeamPodium(t, x, z, rot, TEAM_SHIRTS[t.teamIdx % TEAM_SHIRTS.length], SKINS[(i + 2) % SKINS.length]);
+            });
+            return;
+        }
+
+        var all = both.left.concat(both.right);
+        for (var k = 0; k < teamPodiumEntries.length; k++) {
+            var entry = teamPodiumEntries[k];
+            for (var m = 0; m < all.length; m++) {
+                if (all[m].teamIdx === entry.teamIdx) {
+                    drawSinglePodiumScreen(entry.screen, all[m], '#3b82f6');
+                    break;
+                }
+            }
+        }
     }
+
+    // Center Host Desk + Stylized 3D Host
+    var hostDesk = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.96, 24), podiumBodyMat);
+    hostDesk.position.set(0, 0.48, 3.35);
+    hostDesk.castShadow = true;
+    scene.add(hostDesk);
+
+    var host = createCharacter(0x1e293b, 0xf1c29f, 0xffffff, 0.98);
+    host.position.set(0, 0, 2.65);
+    scene.add(host);
+    characters.push(host);
+
+    // 3D Studio Audience (Left & Right Curved Bleachers)
+    var audience = [];
+    var audShirts = [0x334155, 0x475569, 0x1e3a8a, 0x0f766e, 0x3f6212];
+    function addAudienceSide(sideSign) {
+        for (var row = 0; row < 2; row++) {
+            var step = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.35 + row * 0.35, 0.9), podiumBodyMat);
+            step.position.set(sideSign * (6.7 + row * 0.95), (0.35 + row * 0.35) / 2 - 0.15, -1.2);
+            step.rotation.y = -sideSign * 0.52;
+            scene.add(step);
+
+            for (var s = 0; s < 4; s++) {
+                var offset = (s - 1.5) * 0.85;
+                var px = sideSign * (6.5 + row * 0.95) - Math.sin(-sideSign * 0.52) * offset;
+                var pz = -1.2 + Math.cos(-sideSign * 0.52) * offset;
+                var sp = createCharacter(audShirts[(s + row) % audShirts.length], SKINS[(s + row) % SKINS.length], 0xe2e8f0, 0.82);
+                sp.position.set(px, 0.25 + row * 0.35, pz);
+                sp.rotation.y = -sideSign * 0.52;
+                scene.add(sp);
+                audience.push(sp);
+            }
+        }
+    }
+    addAudienceSide(-1);
+    addAudienceSide(1);
 
     ['teams-left', 'teams-right'].forEach(function (cid) {
         var el = document.getElementById(cid);
@@ -452,17 +501,6 @@
     });
     setTimeout(syncPodiumScores, 200);
     setInterval(syncPodiumScores, 1000);
-
-    // Center Host Desk + Stylized 3D Host (Charcoal Suit + Crisp White Collar)
-    var hostDesk = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.96, 24), podiumBodyMat);
-    hostDesk.position.set(0, 0.48, 3.35);
-    hostDesk.castShadow = true;
-    scene.add(hostDesk);
-
-    var host = createCharacter(0x1e293b, 0xf1c29f, 0xffffff, 0.98);
-    host.position.set(0, 0, 2.65);
-    scene.add(host);
-    characters.push(host);
 
     // Theme Sync (Light Studio vs Dark Broadcast)
     function applyTheme() {
@@ -585,28 +623,21 @@
             }
         }
 
-        // 2. Check click on Left 3D Podium (supports 1..4 teams on left)
-        var leftHits = raycaster.intersectObjects([podiumLeft.base, podiumLeft.scrMesh]);
-        if (leftHits && leftHits.length) {
-            var lUnits = document.querySelectorAll('#teams-left .podium-unit');
-            if (lUnits.length) {
-                var ux = (leftHits[0].uv && typeof leftHits[0].uv.x === 'number') ? leftHits[0].uv.x : 0;
-                var uIdx = Math.min(lUnits.length - 1, Math.max(0, Math.floor(ux * lUnits.length)));
-                lUnits[uIdx].click();
-                syncPodiumScores();
-            }
-            return;
+        // 2. Check click on any Individual Team 3D Podium
+        var podMeshes = [];
+        for (var p = 0; p < teamPodiumEntries.length; p++) {
+            podMeshes.push(teamPodiumEntries[p].base, teamPodiumEntries[p].scrMesh);
         }
-
-        // 3. Check click on Right 3D Podium (supports 1..4 teams on right)
-        var rightHits = raycaster.intersectObjects([podiumRight.base, podiumRight.scrMesh]);
-        if (rightHits && rightHits.length) {
-            var rUnits = document.querySelectorAll('#teams-right .podium-unit');
-            if (rUnits.length) {
-                var rx = (rightHits[0].uv && typeof rightHits[0].uv.x === 'number') ? rightHits[0].uv.x : 0;
-                var rIdx = Math.min(rUnits.length - 1, Math.max(0, Math.floor(rx * rUnits.length)));
-                rUnits[rIdx].click();
-                syncPodiumScores();
+        var podHits = raycaster.intersectObjects(podMeshes);
+        if (podHits && podHits.length) {
+            var hitObj = podHits[0].object;
+            for (var q = 0; q < teamPodiumEntries.length; q++) {
+                if (teamPodiumEntries[q].base === hitObj || teamPodiumEntries[q].scrMesh === hitObj) {
+                    var targetEl = document.querySelector('.podium-unit[data-team="' + teamPodiumEntries[q].teamIdx + '"]');
+                    if (targetEl) targetEl.click();
+                    syncPodiumScores();
+                    return;
+                }
             }
         }
     });
@@ -744,6 +775,22 @@
                     u.armL.rotation.z = -0.12 + Math.sin(t * 1.5 + u.phase) * 0.05;
                     u.armR.rotation.z = 0.12 - Math.sin(t * 1.5 + u.phase) * 0.05;
                     u.head.rotation.y = Math.sin(t * 0.9 + u.phase) * 0.12;
+                }
+            }
+
+            // Animate 3D Studio Audience
+            for (var a = 0; a < audience.length; a++) {
+                var sp = audience[a];
+                var au = sp.userData;
+                if (mood === 'celebrate') {
+                    au.armL.rotation.z = -2.3;
+                    au.armR.rotation.z = 2.3;
+                    au.head.position.y = 1.56 * 0.82 + Math.abs(Math.sin(t * 10 + au.phase)) * 0.12;
+                } else {
+                    au.armL.rotation.z = -0.12;
+                    au.armR.rotation.z = 0.12;
+                    au.head.position.y = 1.56 * 0.82;
+                    au.head.rotation.y = Math.sin(t * 1.1 + au.phase) * 0.08;
                 }
             }
         }

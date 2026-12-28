@@ -1454,12 +1454,12 @@
             if (el.btnTheme) {
                 el.btnTheme.textContent = isLight ? '🌙' : '☀️';
                 el.btnTheme.setAttribute('aria-pressed', String(isLight));
-                el.btnTheme.title = isLight ? 'Beralih ke Tema Gelap Studio' : 'Beralih ke Tema PPT Data Exchange';
+                el.btnTheme.title = isLight ? 'Beralih ke Mode Gelap' : 'Beralih ke Mode Terang';
             }
             const btnStartTheme = document.getElementById('btn-start-theme');
             if (btnStartTheme) {
-                btnStartTheme.textContent = isLight ? '🌙 Mode Studio Gelap' : '☀️ Mode PPT Data Exchange';
-                btnStartTheme.title = isLight ? 'Beralih ke tema studio gelap' : 'Beralih ke tema PPT Data Exchange';
+                btnStartTheme.textContent = isLight ? '🌙 Mode Gelap' : '☀️ Mode Terang';
+                btnStartTheme.title = isLight ? 'Beralih ke Mode Gelap' : 'Beralih ke Mode Terang';
             }
             try {
                 localStorage.setItem('family100_theme', theme);

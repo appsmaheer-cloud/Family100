@@ -85,7 +85,7 @@ body,
     -webkit-font-smoothing: antialiased;
 }
 
-/* Remove cartoon figures, bubbles, glowing lamps, clue pills, and helper noise */
+/* Remove cartoon figures, bubbles, glowing lamps, clue pills, and start theme clutter */
 .podium-contestants,
 .podium-crew,
 .discuss-bubble,
@@ -94,7 +94,8 @@ body,
 .studio-host,
 .survey-list-header,
 .slot-clue-btn,
-.start-spotlight {
+.start-spotlight,
+.start-top-bar {
     display: none !important;
 }
 
